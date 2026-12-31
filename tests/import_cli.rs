@@ -25,7 +25,7 @@ fn container(entries: &[(&str, &[u8])]) -> Vec<u8> {
     obb
 }
 
-/// This run's home for the tool, a folder that is not there: its user folder is `Documents/Honeydew` in it.
+/// This run's home for the tool, a folder that is not there: its user folder is `Documents/<APP_NAME>` in it.
 fn nowhere() -> PathBuf {
     std::env::temp_dir().join(format!(
         "honeydew-import-cli-nowhere-{}",
@@ -92,10 +92,13 @@ fn the_tool_imports_an_obb_and_an_apk_into_the_folder_it_is_given() {
     let (out, _) = import(&[&tmp.join("Gen.txt"), to_flag, &to]);
     assert!(!out.status.success());
     assert!(!String::from_utf8_lossy(&out.stderr).is_empty());
-    // A `--to` in the user folder (`~/Documents/Honeydew` here, with no `user-dirs.dirs`) but outside its Original
+    // A `--to` in the user folder (`~/Documents/<APP_NAME>` here, with no `user-dirs.dirs`) but outside its Original
     // Content folder is refused, nothing written.
     if cfg!(all(unix, not(target_os = "macos"))) {
-        let samples = nowhere().join("Documents/Honeydew/My Samples");
+        let samples = nowhere()
+            .join("Documents")
+            .join(honeydew::APP_NAME)
+            .join("My Samples");
         let (out, _) = import(&[&obb, to_flag, &samples]);
         assert!(!out.status.success());
         assert!(!samples.exists());
