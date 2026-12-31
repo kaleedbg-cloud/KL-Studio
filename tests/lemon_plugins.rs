@@ -525,7 +525,12 @@ fn a_song_saved_by_0_5_5_opens_with_its_plugins_settings() {
             )
         })
         .collect();
-    assert_eq!(saved.len(), builtin::all().len());
+    // The fixture is 0.5.5's: it holds every built-in plugin of that release, not the ones added since.
+    let missing: Vec<_> = (builtin::all().iter())
+        .map(|b| b.name)
+        .filter(|name| !saved.iter().any(|(saved, _)| saved == name))
+        .collect();
+    assert_eq!(missing, ["Lemon SoundFont Player", "Smith"]);
     plugins::song_replaced();
     for m in plugin_modules(&mut song) {
         m.params.truncate(1);
