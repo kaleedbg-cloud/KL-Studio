@@ -552,11 +552,10 @@ impl ModulesBrowser {
         self.picked
     }
 
-    /// Shows `entry` as the current row again and scrolls it into view on the next frame: a new opening shows the
-    /// module the last one picked.
+    /// Shows `entry` as the current row again: a new opening marks the module the last one picked (the list opens at
+    /// the scroll it was left at, so it is not scrolled to).
     pub fn set_picked(&mut self, entry: Option<Entry>) {
         self.picked = entry;
-        self.panel.reveal = entry.is_some();
     }
 
     /// The browser coming back from a list shown in its place (`Instrument`, `Rack Preset`): no slide-in.
