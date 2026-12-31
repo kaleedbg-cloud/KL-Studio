@@ -902,6 +902,7 @@ mod tests {
             whats_new_seen: "5.0".into(),
             sound_font_patch_ordering: 1,
             module_browser_ordering: 1,
+            module_favourites: vec!["module:32".into()],
             song_browser_ordering: 2,
             import_notice_accepted: !d.import_notice_accepted,
             plugin_folders: vec!["/plugins".into()],
