@@ -30,7 +30,5 @@ os-engine/src/envelope.rs
 os-engine/src/laws.rs
 os-engine/src/sample.rs
 tesla
-lemon-reverb
-lemon-limiter
 lemon-soundfont
 smith

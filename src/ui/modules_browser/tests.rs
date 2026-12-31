@@ -94,7 +94,9 @@ const SPEC: &[(&str, &[&str])] = &[
             "Lemon Drum Sampler",
             "Lemon Sampler",
             "Lemon Slicer",
+            "Lemon SoundFont Player",
             "Lemon Trio",
+            "Smith",
             "Lemon Balance",
             "Lemon Chorus",
             "Lemon Delay",
@@ -235,6 +237,8 @@ fn where_no_instrument_goes_the_list_leaves_out_instrument_the_synths_and_the_no
             "Citrus",
             "Lemon Drum Sampler",
             "Lemon Slicer",
+            "Lemon SoundFont Player",
+            "Smith",
         ];
         let notes = [
             "NOTE EFFECT",
@@ -916,7 +920,9 @@ fn top_level_lists_the_actions_then_the_instruments_then_the_effects_each_by_typ
             "Lemon Drum Sampler",
             "Lemon Sampler",
             "Lemon Slicer",
+            "Lemon SoundFont Player",
             "Lemon Trio",
+            "Smith",
             // Effects: 3 … 46, then the note effects 47 … 51.
             "Equalizer",
             "MultiFX",
