@@ -186,7 +186,10 @@ pub enum MainMenuAction {
 
 /// The Help menu's links, after `What's new`: the project's own pages.
 pub const HELP_LINKS: [(&str, &str); 2] = [
-    ("User manual", "https://github.com/kaleedbg-cloud/KL-Studio#readme"),
+    (
+        "User manual",
+        "https://github.com/kaleedbg-cloud/KL-Studio#readme",
+    ),
     (
         "Report a problem",
         "https://github.com/kaleedbg-cloud/KL-Studio/issues",
