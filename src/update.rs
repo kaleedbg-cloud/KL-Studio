@@ -37,9 +37,11 @@ use crate::content::install::{self, Progress, SHIPPED_RELEASE};
 pub const REPO: &str = "kaleedbg-cloud/KL-Studio";
 /// Its latest release, in GitHub's API.
 const LATEST: &str = "https://api.github.com/repos/kaleedbg-cloud/KL-Studio/releases/latest";
+/// The repository the sound library's releases (`sounds-<version>`) are published in: Honeydew's own, the same CC0
+/// library with the same hashes, until this repository publishes its own `sounds-<version>` release; then it is
+/// [`REPO`].
+const SOUNDS_REPO: &str = "daijro/honeydew";
 /// The sound library's releases' tags (`sounds-<version>`), each made when its release is published.
-/// KL Studio still downloads the CC0 sound library from Honeydew's releases (same content, same hashes)
-/// until this repository publishes its own `sounds-<version>` release; then this points at REPO.
 const SOUNDS_TAGS: &str =
     "https://api.github.com/repos/daijro/honeydew/git/matching-refs/tags/sounds-";
 /// An automatic check asks GitHub at most this often, in seconds; `Check now` at most once a [`MANUAL_EVERY`].
@@ -492,7 +494,7 @@ fn installed(to: &Path) -> io::Result<String> {
 /// The sound library release `version`, published as its own release (`sounds-<version>`, from
 /// `.github/workflows/release.yml`): `index.json`, `CREDITS.txt` and the parts.
 pub fn sounds_url(version: &str) -> String {
-    format!("https://github.com/{REPO}/releases/download/sounds-{version}")
+    format!("https://github.com/{SOUNDS_REPO}/releases/download/sounds-{version}")
 }
 
 /// The sound library to download: the newest this build reads, of those a check found ([`newest_sounds`]), else the

@@ -77,7 +77,12 @@ mod tests {
         };
         assert_eq!(
             cells(true),
-            [(0, 0, "Channel:"), (1, 0, "Synth:"), (2, 0, "Plugins:"), (3, 0, "Effects:")]
+            [
+                (0, 0, "Channel:"),
+                (1, 0, "Synth:"),
+                (2, 0, "Plugins:"),
+                (3, 0, "Effects:")
+            ]
         );
         assert_eq!(
             cells(false)

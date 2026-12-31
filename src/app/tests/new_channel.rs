@@ -167,7 +167,10 @@ fn an_effect_plugin_pick_from_the_add_menu_creates_an_effect_track_with_it_in_th
     let mut rig = Rig::with_synth();
     rig.click(center(&rig, Id::new("add_channel_button")));
     rig.frame(vec![]);
-    rig.click(center(&rig, Id::new("add_channel_popup").with((item.col, item.row))));
+    rig.click(center(
+        &rig,
+        Id::new("add_channel_popup").with((item.col, item.row)),
+    ));
     let channel = &rig.app.song.channels[2];
     assert_eq!(channel.kind, ChannelKind::EffectTrack);
     assert_eq!(channel.name, "Lemon Chorus");
