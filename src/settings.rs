@@ -1414,7 +1414,7 @@ mod tests {
         std::fs::write(old.join("storage.json"), file.to_string()).unwrap();
         let storage = open_storage(&dir);
         assert_eq!(Settings::load(&*storage).midi_device, "Keys 49");
-        assert!(dir.join("Honeydew").join("storage.json").is_file());
+        assert!(dir.join(crate::APP_NAME).join("storage.json").is_file());
         assert!(!old.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }

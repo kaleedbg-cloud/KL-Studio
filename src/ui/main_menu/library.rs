@@ -2301,20 +2301,21 @@ mod tests {
             move |key: &str| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.into())
         };
         let dir = |vars| app_data_dir_from(var(vars), |_, new| new.to_owned());
+        let app = crate::APP_NAME.to_lowercase();
         assert_eq!(dir(&[]), None);
         assert_eq!(dir(&[("HOME", "relative")]), None);
         assert_eq!(dir(&[("HOME", "")]), None);
         assert_eq!(
             dir(&[("HOME", "/h")]),
-            Some(PathBuf::from("/h/.local/share/honeydew"))
+            Some(PathBuf::from(format!("/h/.local/share/{app}")))
         );
         assert_eq!(
             dir(&[("XDG_DATA_HOME", "/d"), ("HOME", "/h")]),
-            Some(PathBuf::from("/d/honeydew"))
+            Some(PathBuf::from(format!("/d/{app}")))
         );
         assert_eq!(
             dir(&[("XDG_DATA_HOME", "rel"), ("HOME", "/h")]),
-            Some(PathBuf::from("/h/.local/share/honeydew"))
+            Some(PathBuf::from(format!("/h/.local/share/{app}")))
         );
         // The documents folder: `user-dirs.dirs`' one (not the home folder itself), else `~/Documents`.
         let docs = |vars, dirs: &'static str| {
@@ -2343,7 +2344,7 @@ mod tests {
         std::fs::write(old.join("A.flm"), b"song").unwrap();
         let var = |key: &str| (key == "XDG_DATA_HOME").then(|| data.clone().into_os_string());
         let dir = app_data_dir_from(var, crate::migrate_legacy_dir).unwrap();
-        assert_eq!(dir, data.join("honeydew"));
+        assert_eq!(dir, data.join(crate::APP_NAME.to_lowercase()));
         let song = dir.join(SONGS_FOLDER).join("A.flm");
         assert_eq!(std::fs::read(song).unwrap(), b"song");
         assert!(!data.join("studio").exists());
@@ -2357,7 +2358,7 @@ mod tests {
         assert_eq!(dir.parent(), user_dir().as_deref(), "{dir:?}");
         assert!(dir.ends_with(SONGS_FOLDER), "{dir:?}");
         let app = dir.parent().unwrap().to_string_lossy().to_lowercase();
-        assert!(app.contains("honeydew"), "{dir:?}");
+        assert!(app.contains(&crate::APP_NAME.to_lowercase()), "{dir:?}");
     }
 
     /// Every file below `dir`, relative to it, sorted; a folder holding nothing as `<folder>/`.
