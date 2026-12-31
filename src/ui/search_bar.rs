@@ -222,7 +222,10 @@ const STAR_OFF_ALPHA: f32 = 0.4;
 
 /// The box of the favourite star a row shows at its right end ([`RowLook::fav`]), where a tap toggles it.
 pub(crate) fn star_box(rect: Rect, m: &Metrics) -> Rect {
-    let center = pos2(rect.right() - m.u(ROW_PAD) - m.u(STAR_W) / 2.0, rect.center().y);
+    let center = pos2(
+        rect.right() - m.u(ROW_PAD) - m.u(STAR_W) / 2.0,
+        rect.center().y,
+    );
     Rect::from_center_size(center, vec2(m.u(STAR_W), m.u(STAR_W)))
 }
 
