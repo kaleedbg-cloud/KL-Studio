@@ -13,25 +13,26 @@ Enhancer, Lemon Transient Processor, Lemon Chorus, Lemon Stereo Shaper, Lemon Fi
 Lemon Phaser, Lemon Delay, Lemon Vocoder, Press (multiband maximiser), Pulp Filter (tempo-synced).
 Controllers and tools: Lemon Peak Controller, Lemon Formula Controller, Tesla (audio editor/recorder).
 
-### Lemon Studio plugins that are NOT bundled yet
+### Added in KL Studio (upstream Lemon Studio, not in Honeydew 0.5.6)
 
-Upstream Lemon Studio (https://github.com/ItsAlphaNeon/Lemon-Studio, `plugins/`) has five more that
-`vendor/lemon-studio/plugins.txt` does not list:
+| Plugin | What it is | CLAP id |
+|---|---|---|
+| Lemon Reverb | plate reverb | org.openstudio.lemon-reverb |
+| Lemon Limiter | limiter, compressor and noise gate | org.openstudio.lemon-limiter |
+| Lemon Drop | audio visualizer (oscilloscope, spectrum, meter, vectorscope) | org.openstudio.lemon-drop |
+| Lemon SoundFont Player | SoundFont 2 player | org.openstudio.lemon-soundfont |
+| Smith | additive synthesizer | org.openstudio.smith |
 
-| Plugin | What it is |
-|---|---|
-| lemon-reverb | plate reverb |
-| lemon-limiter | limiter, compressor and noise gate |
-| lemon-drop | audio visualizer (oscilloscope, spectrum, meter, vectorscope) |
-| lemon-soundfont | SoundFont 2 player |
-| smith | additive synthesizer |
+They come from Lemon Studio at the same pinned commit (`vendor/lemon-studio/plugins.txt`,
+`tools/sync-lemon-plugins.sh`), are in `src/plugins/builtin.rs`, and run on every platform,
+Android included.
 
-To add one (it then runs on Android too):
+To add another the same way:
 
-1. `gh api repos/ItsAlphaNeon/Lemon-Studio/contents/plugins/<name>`
-2. add the name to `vendor/lemon-studio/plugins.txt`, run `tools/sync-lemon-plugins.sh`
-3. add a dependency line to `Cargo.toml` with `features = ["linked", "embed"]`
-4. add the crate to `lemon_plugins!` in `src/plugins/builtin.rs` (and its VST3 class id to `VST3_CLASSES` if it has one)
+1. add its name to `vendor/lemon-studio/plugins.txt`, run `tools/sync-lemon-plugins.sh`
+2. write its Honeydew manifest (`vendor/lemon-studio/<name>/Cargo.toml`), like `lemon-delay`'s
+3. add a dependency line to the root `Cargo.toml` with `features = ["linked", "embed"]`
+4. add the crate to `lemon_plugins!` in `src/plugins/builtin.rs` (and its VST3 class id to `VST3_CLASSES`)
 5. `cargo test` and `tools/android-dist.sh`
 
 ## 2. Desktop VST3 / VST2 / CLAP (Windows, Linux, macOS)

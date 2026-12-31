@@ -53,6 +53,11 @@ const ENTRIES: &[*const c_void] = &lemon_plugins![
     lemon_vocoder,
     press,
     pulp_filter,
+    lemon_reverb,
+    lemon_limiter,
+    lemon_drop,
+    lemon_soundfont,
+    smith,
 ];
 
 /// Each one's VST3 copy's class id, by CLAP id: upstream's `Vst3Plugin::VST3_CLASS_ID` (`plugins/*/src/lib.rs`), which
@@ -81,6 +86,11 @@ const VST3_CLASSES: &[(&str, &[u8; 16])] = &[
     ("org.openstudio.citrus", b"LemonStudioCitrs"),
     ("org.openstudio.lemon-drum-sampler", b"LemonStudioDrums"),
     ("org.openstudio.lemon-slicer", b"LemonStudioSlicr"),
+    ("org.openstudio.lemon-reverb", b"LemonStudioRevrb"),
+    ("org.openstudio.lemon-limiter", b"LemonStudioLimit"),
+    ("org.openstudio.lemon-drop", b"LemonStudioDrops"),
+    ("org.openstudio.lemon-soundfont", b"LemonStudioSFont"),
+    ("org.openstudio.smith", b"LemonStudioSmith"),
 ];
 
 /// The editor size of a plugin that reports none.
