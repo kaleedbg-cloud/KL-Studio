@@ -798,6 +798,7 @@ impl PresetPicker {
                     },
                     picked: self.is_picked(item),
                     mark: item.mark(self.exts[0]),
+                    fav: None,
                 })
                 .collect()
         });
@@ -821,6 +822,8 @@ impl PresetPicker {
                 None => Go::Nothing,
             },
             PanelClick::Enter => Go::Name,
+            // The pickers' rows have no stars: a favourite is the Modules browser's alone.
+            PanelClick::Fav(_) => Go::Nothing,
             PanelClick::Row(Item::MyFiles(path)) => {
                 Go::Open(folder(MY_FILES, path.unwrap_or(Path::new(""))))
             }

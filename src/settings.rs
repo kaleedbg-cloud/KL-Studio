@@ -265,6 +265,11 @@ pub struct Settings {
     /// `Sort` menu last picked, −1 (missing) until then; one that names no ordering opens the picker in `Category`.
     #[serde(rename = "ModuleBrowserOrdering")]
     pub module_browser_ordering: i32,
+    /// The Modules picker's favourite entries (our own key): the [`crate::ui::modules_browser::Entry::fav_key`] strings
+    /// of the modules starred in the picker, in the order they were starred. The picker lists them under a FAVOURITES
+    /// section at the top of its list.
+    #[serde(rename = "moduleFavourites")]
+    pub module_favourites: Vec<String>,
     /// The SONGS page's `Sort` (`SongBrowserOrdering`, a hidden setting): a [`Sort`]'s stored id, `A-Z` by default.
     #[serde(rename = "SongBrowserOrdering")]
     pub song_browser_ordering: u8,
@@ -433,6 +438,7 @@ impl Default for Settings {
             whats_new_seen: String::new(),
             sound_font_patch_ordering: -1,
             module_browser_ordering: -1,
+            module_favourites: Vec::new(),
             song_browser_ordering: Sort::AZ.id(),
             import_notice_accepted: false,
             plugin_folders: Vec::new(),
@@ -1210,6 +1216,7 @@ mod tests {
                 "mcpPort",
                 "middlec4",
                 "midiApplyNoteEffects",
+                "moduleFavourites",
                 "mtmlevel",
                 "multiCore",
                 "multitrackrec",

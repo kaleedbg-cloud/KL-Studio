@@ -5,7 +5,9 @@ use eframe::egui;
 use super::{AppCtx, Nav, Overlay, preset_picker};
 use crate::plugins;
 use crate::song::ModuleInstance;
-use crate::ui::modules_browser::{BrowserAction, InsertAt, ModulesBrowser, add_module, add_plugin};
+use crate::ui::modules_browser::{
+    BrowserAction, Entry, InsertAt, ModulesBrowser, add_module, add_plugin,
+};
 use crate::ui::rack::{Held, Outcome, PresetTarget, hold_removal, paste, takes};
 
 /// The flash of a `Paste` with nothing on the clipboard that the channel takes.
@@ -20,6 +22,10 @@ pub struct State {
     /// A `Replace` of a module automation lanes target, held back ([`hold_removal`]): the app asks `Delete automation?`
     /// first.
     pub(crate) ask_remove: Option<Held>,
+    /// The list's scroll when it was last drawn: a new opening starts where the list was left.
+    scroll: f32,
+    /// The last pick: a new opening shows it as the current row, scrolled into view.
+    picked: Option<Entry>,
 }
 
 /// Draws the browser, modal, over the left of the screen. A pick adds the module to `channel`'s rack at `at` (an
@@ -48,11 +54,17 @@ pub fn show(
     if state.pass + 1 != pass {
         // Its ordering is the stored one, applied at each opening. Back from a list in its place: no slide-in.
         let back = std::mem::take(&mut picker.back_to_modules);
+        let scroll = state.scroll;
         state.browser = match back {
             true => ModulesBrowser::in_place(),
             false => ModulesBrowser::default(),
         };
         state.browser.sort = app.settings.module_ordering();
+        state.browser.favourites = app.settings.module_favourites.clone();
+        // The list goes back to where it was left: the last opening's scroll, and the same browse's after Back.
+        state.browser.set_scroll(scroll);
+        // The module the last browse picked shows again as the current row, scrolled into view.
+        state.browser.set_picked(state.picked);
         // An opening starts a browse; Back from a list goes on with it.
         if !back {
             picker.added = None;
@@ -62,6 +74,13 @@ pub fn show(
     let action = match app.song.channels.get(channel) {
         Some(ch) => {
             let action = state.browser.show(ui.ctx(), &app.cx, takes(ch));
+            // A star tapped in the list: the favourites go into the settings at once.
+            if std::mem::take(&mut state.browser.favourites_changed) {
+                app.settings.module_favourites = state.browser.favourites.clone();
+            }
+            // Where the list was left and what it picked, for the next opening.
+            state.scroll = state.browser.scroll();
+            state.picked = state.browser.picked();
             // A pick from `Sort`'s menu is saved as `ModuleBrowserOrdering`, the active one too; an opening saves
             // nothing.
             if let Some(sort) = state.browser.sort_picked.take() {

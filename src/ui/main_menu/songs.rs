@@ -786,6 +786,7 @@ impl SongsTab {
                 });
             // Centred in the whole row: the clip cuts a half-scrolled one. One row height for songs and folders.
             let look = RowLook {
+                fav: None,
                 name: &entry.name,
                 place: found.map(|f| f.place.as_str()),
                 font: if entry.is_folder {

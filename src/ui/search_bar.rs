@@ -200,6 +200,8 @@ pub(crate) struct RowLook<'a> {
     pub bold: bool,
     /// What it shows at its right end, the label stopping short of it.
     pub mark: Option<Mark<'a>>,
+    /// A favourite star at its right end, the label stopping short of it: whether it is starred (`None`: no star).
+    pub fav: Option<bool>,
 }
 
 /// What a picker row shows at its right end (a Honeydew addition, #109, #123): a folder's
@@ -213,6 +215,16 @@ pub(crate) enum Mark<'a> {
 /// A mark's icon box at the row's right end, and its icons' size factor.
 const MARK_W: f32 = 1.0;
 const MARK_ICON: f32 = 0.75;
+/// A favourite star's box (U) at the row's right end, its icon size factor, and the alpha of a star not set.
+const STAR_W: f32 = 1.1;
+const STAR_ICON: f32 = 0.75;
+const STAR_OFF_ALPHA: f32 = 0.4;
+
+/// The box of the favourite star a row shows at its right end ([`RowLook::fav`]), where a tap toggles it.
+pub(crate) fn star_box(rect: Rect, m: &Metrics) -> Rect {
+    let center = pos2(rect.right() - m.u(ROW_PAD) - m.u(STAR_W) / 2.0, rect.center().y);
+    Rect::from_center_size(center, vec2(m.u(STAR_W), m.u(STAR_W)))
+}
 
 /// Paints `mark` in `ink` at the right end of the row `rect`, inside its label inset, and gives the width it takes.
 fn paint_mark(painter: &Painter, m: &Metrics, rect: Rect, mark: Mark, ink: Color32) -> f32 {
@@ -265,6 +277,14 @@ pub(crate) fn paint_row(painter: &Painter, cx: &UiCtx, rect: Rect, row: &RowLook
     }
     if let Some(mark) = row.mark {
         label.max.x -= paint_mark(painter, m, rect, mark, ink) + m.u(ROW_PAD);
+    }
+    if let Some(starred) = row.fav {
+        let (icon, color) = match starred {
+            true => (IconId::FavoriteOn, ink),
+            false => (IconId::FavoriteOff, ink.gamma_multiply(STAR_OFF_ALPHA)),
+        };
+        draw_icon(painter, star_box(rect, m), icon, color, STAR_ICON, m);
+        label.max.x -= m.u(STAR_W) + m.u(ROW_PAD);
     }
     let left = Align2::LEFT_CENTER;
     let draw = if row.bold { truncated_bold } else { truncated };

@@ -1502,6 +1502,7 @@ fn bare_frame(
                     kind: RowKind::Enabled(()),
                     picked: false,
                     mark: None,
+                    fav: None,
                 })
                 .collect()
         });
@@ -1616,4 +1617,28 @@ fn a_drag_on_the_scrollbar_moves_the_list_by_its_share_and_a_swipe_on_the_rows_s
         panel.scroll_y,
         at + 120.0
     );
+}
+
+#[test]
+fn the_favourites_are_the_starred_entries_that_fit_each_once() {
+    // A module's key is its type id, a synth's its type id, a plugin's its uid: the actions have none, no star.
+    let reverb = Entry::Module(32);
+    let key = reverb.fav_key().expect("a module can be starred");
+    assert_eq!(key, "module:32");
+    assert_eq!(Entry::Paste.fav_key(), None);
+    // Each starred entry once, in the sections' order, as the channel takes it.
+    let favourites = [key.clone(), key.clone()];
+    assert_eq!(
+        super::favourite_entries(&favourites, "", Takes::Effects),
+        [reverb]
+    );
+    // An instrument is left out where the channel takes no instrument, and the query filters as the list does.
+    let synth = Entry::Synth(SynthKind::MiniSynth);
+    let favourites = [synth.fav_key().expect("a synth can be starred")];
+    assert!(super::favourite_entries(&favourites, "", Takes::Effects).is_empty());
+    assert_eq!(
+        super::favourite_entries(&favourites, "", Takes::Instruments),
+        [synth]
+    );
+    assert!(super::favourite_entries(&favourites, "zzz", Takes::Instruments).is_empty());
 }

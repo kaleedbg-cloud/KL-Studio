@@ -237,6 +237,7 @@ impl SoundFontPicker {
                 kind: RowKind::Enabled(i),
                 picked: current == Some(i),
                 mark: None,
+                fav: None,
             })
             .collect()
         });
@@ -257,6 +258,7 @@ impl SoundFontPicker {
             // It asks for no name and has no select mode.
             PanelClick::Enter | PanelClick::Context(..) => None,
             PanelClick::Drag(_) => None,
+            PanelClick::Fav(_) => None,
             PanelClick::Row(index) => {
                 open.current = Some(index);
                 Some(SoundFontAction::Patch {

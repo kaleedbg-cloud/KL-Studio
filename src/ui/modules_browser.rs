@@ -271,6 +271,17 @@ impl Entry {
             Self::Plugin(plugin) => (if plugin.instrument { 1 } else { 2 }, u16::MAX),
         }
     }
+
+    /// The key the picker's favourites are stored by (`Settings::module_favourites`): the actions, which have no star,
+    /// have none.
+    pub fn fav_key(self) -> Option<String> {
+        match self {
+            Self::Paste | Self::RackPreset | Self::Instrument => None,
+            Self::Synth(kind) => Some(format!("synth:{}", kind.type_id())),
+            Self::Module(id) => Some(format!("module:{id}")),
+            Self::Plugin(plugin) => Some(format!("plugin:{}", plugin.uid)),
+        }
+    }
 }
 
 /// What a channel's rack takes besides effects, each kind taking what the one before it does.
@@ -317,6 +328,29 @@ pub fn rows(query: &str, sort: ModuleOrdering, takes: Takes) -> Vec<Row> {
         rows.extend(hits);
     }
     rows
+}
+
+/// The favourite entries (`favourites`: their [`Entry::fav_key`]s) that `takes` and `query` allow, each once, in the
+/// sections' order: the FAVOURITES section at the top of the Category list.
+fn favourite_entries(favourites: &[String], query: &str, takes: Takes) -> Vec<Entry> {
+    let query = query.to_lowercase();
+    let mut all: Vec<Entry> = sections().into_iter().flat_map(|(_, e)| e).collect();
+    all.extend(plugin_sections().into_iter().flat_map(|(_, e)| e));
+    let mut seen: Vec<String> = Vec::new();
+    all.retain(|entry| {
+        let Some(key) = entry.fav_key() else {
+            return false;
+        };
+        let hit = favourites.contains(&key)
+            && entry.fits(takes)
+            && entry.name().to_lowercase().contains(&query);
+        if !hit || seen.contains(&key) {
+            return false;
+        }
+        seen.push(key);
+        true
+    });
+    all
 }
 
 /// Where a picked module goes.
@@ -496,9 +530,35 @@ pub struct ModulesBrowser {
     sort_menu: Option<Pos2>,
     /// The last pick: the current row.
     picked: Option<Entry>,
+    /// The favourite entries' keys (`Settings::module_favourites`), listed under FAVOURITES at the top of the list.
+    pub favourites: Vec<String>,
+    /// A star was tapped this frame: the caller stores [`Self::favourites`] in the settings.
+    pub favourites_changed: bool,
 }
 
 impl ModulesBrowser {
+    /// How far the list is scrolled: a new opening goes back to where the last one was left.
+    pub fn scroll(&self) -> f32 {
+        self.panel.scroll_y
+    }
+
+    /// Scrolls the list to `y` (`views::modules_browser` carries the last opening's scroll over).
+    pub fn set_scroll(&mut self, y: f32) {
+        self.panel.scroll_y = y;
+    }
+
+    /// The last pick of the browse: a new opening goes back to it (`views::modules_browser`).
+    pub fn picked(&self) -> Option<Entry> {
+        self.picked
+    }
+
+    /// Shows `entry` as the current row again and scrolls it into view on the next frame: a new opening shows the
+    /// module the last one picked.
+    pub fn set_picked(&mut self, entry: Option<Entry>) {
+        self.picked = entry;
+        self.panel.reveal = entry.is_some();
+    }
+
     /// The browser coming back from a list shown in its place (`Instrument`, `Rack Preset`): no slide-in.
     pub fn in_place() -> Self {
         Self {
@@ -535,6 +595,7 @@ impl ModulesBrowser {
             popup: self.sort_menu.is_some(),
         };
         let (sort, picked) = (self.sort, self.picked);
+        let favourites = self.favourites.clone();
         let click = self.panel.show(ctx, cx, &chrome, |query| {
             let row = |row: Row| PanelRow {
                 name: row.name(),
@@ -546,11 +607,37 @@ impl ModulesBrowser {
                 },
                 picked: matches!(row, Row::Item(e) if Some(e) == picked),
                 mark: None,
+                fav: match row {
+                    Row::Item(entry) => entry.fav_key().map(|key| favourites.contains(&key)),
+                    Row::Section(_) => None,
+                },
             };
-            rows(query, sort, takes).into_iter().map(row).collect()
+            let mut list: Vec<Row> = Vec::new();
+            // The starred entries, under their own header at the top of the Category list.
+            if sort == ModuleOrdering::Category {
+                let favs = favourite_entries(&favourites, query, takes);
+                if !favs.is_empty() {
+                    list.push(Row::Section("FAVOURITES"));
+                    list.extend(favs.into_iter().map(Row::Item));
+                }
+            }
+            list.extend(rows(query, sort, takes));
+            list.into_iter().map(row).collect()
         })?;
         match click {
             PanelClick::Close => Some(BrowserAction::Close),
+            // A star tapped: the entry is starred or unstarred, and the list stays open.
+            PanelClick::Fav(entry) => {
+                if let Some(key) = entry.fav_key() {
+                    if let Some(i) = self.favourites.iter().position(|k| *k == key) {
+                        self.favourites.remove(i);
+                    } else {
+                        self.favourites.push(key);
+                    }
+                    self.favourites_changed = true;
+                }
+                None
+            }
             PanelClick::Row(entry) => {
                 let action = entry.action();
                 if matches!(action, BrowserAction::Pick(_) | BrowserAction::Plugin(_)) {
@@ -655,6 +742,8 @@ pub(crate) struct PanelRow<'a, T> {
     pub picked: bool,
     /// Its mark at the right end (the pickers' folders and files).
     pub mark: Option<Mark<'a>>,
+    /// A favourite star at its right end: whether the entry is starred (`None`: no star).
+    pub fav: Option<bool>,
 }
 
 /// What the user clicked in the panel this frame.
@@ -666,6 +755,8 @@ pub(crate) enum PanelClick<T> {
     Button(usize),
     /// An enabled row; also the picked row a second finger re-picks through the audition strip.
     Row(T),
+    /// A tap on a row's favourite star: toggle the entry's favourite (the row is not picked).
+    Fav(T),
     /// A secondary tap (right click) on an enabled row, where the panel offers select mode (an enabled
     /// [`SideButton::Toggle`]): the caller enters select mode, selects the row and opens its ≡ menu at this point.
     Context(T, Pos2),
@@ -1087,7 +1178,10 @@ impl SidePanel {
                         select: None,
                         bold: false,
                         mark: row.mark,
+                        fav: row.fav,
                     };
+                    // What a tap on the row's favourite star toggles, when the row has one.
+                    let mut star_pick = None;
                     match row.kind {
                         RowKind::Section => {
                             painter.rect_filled(rect, 0.0, text.gamma_multiply(SECTION_ALPHA));
@@ -1105,6 +1199,7 @@ impl SidePanel {
                             continue;
                         }
                         RowKind::Enabled(pick) | RowKind::Selected(pick) => {
+                            star_pick = Some(pick);
                             let row_id = id.with(("row", i));
                             let response = crate::ui::focus::interact(
                                 ui,
@@ -1142,6 +1237,14 @@ impl SidePanel {
                         flashed = Some(rect);
                     }
                     search_bar::paint_row(&painter, cx, rect, &look);
+                    // The favourite star's box, over the row's right end: a tap toggles it, never picks the row.
+                    if let (Some(_), Some(pick)) = (row.fav, star_pick) {
+                        let star = search_bar::star_box(rect, m).intersect(list);
+                        let response = ui.interact(star, id.with(("fav", i)), Sense::click());
+                        if response.clicked() {
+                            click = Some(PanelClick::Fav(pick));
+                        }
+                    }
                 }
                 focus::close(ctx, rows_id);
                 // The loading pulse over the picked row, the audition strip's or not (a Slicer's or a sample picker's
