@@ -13,7 +13,8 @@ pub enum AddChannelPick {
     Plugin(&'static str),
 }
 
-/// Channel and synth kinds, followed by installed instrument plugins.
+/// Channel and synth kinds, then the instrument plugins, then the effect plugins: a plugin pick adds a channel with
+/// it in its rack (an effect on an Effect Track).
 /// No `dot` flags: content tracking is out of scope.
 pub fn add_channel_menu() -> Vec<PopupItem<AddChannelPick>> {
     let column = |col: usize, header: &'static str, kinds: &[ChannelKind]| {
@@ -31,27 +32,30 @@ pub fn add_channel_menu() -> Vec<PopupItem<AddChannelPick>> {
         column(1, "Synth:", &synths),
     ]
     .concat();
-    items.push(PopupItem::header(2, 0, "Plugins:"));
-    let bundled = (plugins::builtin::all().iter())
-        .filter(|p| p.instrument())
-        .map(|p| (p.uid.to_owned(), p.name.to_owned(), "CLAP"));
-    let installed = plugins::available()
-        .into_iter()
-        .filter(|p| p.kind == PluginKind::Instrument)
-        .map(|p| (p.uid, p.name, p.format));
-    items.extend(
-        bundled
-            .chain(installed)
-            .enumerate()
-            .map(|(row, (uid, name, format))| {
-                PopupItem::new(
-                    AddChannelPick::Plugin(intern(&uid)),
-                    2,
-                    row + 1,
-                    format!("{name} ({format})"),
-                )
-            }),
-    );
+    // The instrument plugins, then the effect plugins: bundled (Lemon Studio's) first, then installed.
+    for (col, header, instrument) in [(2, "Plugins:", true), (3, "Effects:", false)] {
+        items.push(PopupItem::header(col, 0, header));
+        let bundled = (plugins::builtin::all().iter())
+            .filter(|p| p.instrument() == instrument)
+            .map(|p| (p.uid.to_owned(), p.name.to_owned(), "CLAP"));
+        let installed = plugins::available()
+            .into_iter()
+            .filter(|p| (p.kind == PluginKind::Instrument) == instrument)
+            .map(|p| (p.uid, p.name, p.format));
+        items.extend(
+            bundled
+                .chain(installed)
+                .enumerate()
+                .map(|(row, (uid, name, format))| {
+                    PopupItem::new(
+                        AddChannelPick::Plugin(intern(&uid)),
+                        col,
+                        row + 1,
+                        format!("{name} ({format})"),
+                    )
+                }),
+        );
+    }
     items
 }
 
@@ -73,7 +77,7 @@ mod tests {
         };
         assert_eq!(
             cells(true),
-            [(0, 0, "Channel:"), (1, 0, "Synth:"), (2, 0, "Plugins:")]
+            [(0, 0, "Channel:"), (1, 0, "Synth:"), (2, 0, "Plugins:"), (3, 0, "Effects:")]
         );
         assert_eq!(
             cells(false)

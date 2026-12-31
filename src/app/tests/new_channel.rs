@@ -156,6 +156,29 @@ fn a_plugin_pick_from_the_add_menu_creates_a_ready_instrument_track() {
     }
 }
 
+#[test]
+fn an_effect_plugin_pick_from_the_add_menu_creates_an_effect_track_with_it_in_the_rack() {
+    let uid = crate::plugins::builtin::named("Lemon Chorus").uid;
+    let item = add_channel_menu()
+        .into_iter()
+        .find(|item| item.id == Some(AddChannelPick::Plugin(uid)))
+        .expect("built-in effect plugin is listed");
+    assert_eq!(item.col, 3, "under Effects:");
+    let mut rig = Rig::with_synth();
+    rig.click(center(&rig, Id::new("add_channel_button")));
+    rig.frame(vec![]);
+    rig.click(center(&rig, Id::new("add_channel_popup").with((item.col, item.row))));
+    let channel = &rig.app.song.channels[2];
+    assert_eq!(channel.kind, ChannelKind::EffectTrack);
+    assert_eq!(channel.name, "Lemon Chorus");
+    assert_eq!(channel.rack.modules.len(), 1);
+    assert_eq!(
+        channel.rack.modules[0].file.plugin.as_ref().unwrap().name,
+        "Lemon Chorus"
+    );
+    assert_eq!(rig.app.selected_channel, 2);
+}
+
 /// Close Grand as the content keeps it: an Essential Pianos preset of the DW Sampler in the content
 /// folder, whose zone names its sample `@L@Online Content/…`; the sample, when `zone`, in the content folder's
 /// `DirectWave Samples EXP`.

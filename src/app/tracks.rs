@@ -621,32 +621,34 @@ impl HoneydewApp {
         }
     }
 
-    /// Adds an instrument channel with the chosen VST/CLAP already in its rack, as one channel edit.
-    /// A plugin that vanished or fails to start leaves the song untouched.
+    /// Adds a channel with the chosen VST/CLAP already in its rack, as one channel edit: an instrument channel for an
+    /// instrument plugin, an Effect Track for an effect (no clip). A plugin that vanished or fails to start leaves the
+    /// song untouched.
     pub(super) fn insert_plugin_channel(&mut self, at: usize, uid: &str, tick: u64) {
-        let name = crate::plugins::available()
+        let found = crate::plugins::available()
             .into_iter()
-            .find(|p| p.uid == uid && p.kind == crate::plugins::PluginKind::Instrument)
-            .map(|p| p.name)
+            .find(|p| p.uid == uid)
+            .map(|p| (p.name, p.kind == crate::plugins::PluginKind::Instrument))
             .or_else(|| {
                 (crate::plugins::builtin::all().iter())
-                    .find(|p| p.uid == uid && p.instrument())
-                    .map(|p| p.name.to_owned())
+                    .find(|p| p.uid == uid)
+                    .map(|p| (p.name.to_owned(), p.instrument()))
             });
-        let Some(plugin_name) = name else {
+        let Some((plugin_name, instrument)) = found else {
             return self.navigate(Nav::Open(Overlay::Message {
                 tag: MESSAGE_TAG,
-                lines: vec![
-                    "Instrument plugin is no longer available".into(),
-                    uid.to_owned(),
-                ],
+                lines: vec!["Plugin is no longer available".into(), uid.to_owned()],
                 confirm: None,
                 extra: None,
             }));
         };
+        let kind = match instrument {
+            true => ChannelKind::Instrument,
+            false => ChannelKind::EffectTrack,
+        };
         let name = self.song.free_name(&plugin_name);
         let before = self.song.clone();
-        let Some(at) = self.song.insert_channel(at, ChannelKind::Instrument) else {
+        let Some(at) = self.song.insert_channel(at, kind) else {
             return self.navigate(Nav::Open(views::preset_picker::channel_limit_message()));
         };
         let channel = &mut self.song.channels[at];
@@ -661,14 +663,19 @@ impl HoneydewApp {
         }
         channel.name = name;
         let bar = self.song.time_sig.bar_beats();
-        let id = crate::ui::clips::add_clip(&mut channel.lanes[0], 0.0, 1.0, bar);
+        // An instrument channel starts with a clip at the song start; an Effect Track has no clip lane.
+        let clip = instrument.then(|| {
+            crate::ui::clips::add_clip(&mut self.song.channels[at].lanes[0], 0.0, 1.0, bar)
+        });
         self.song_edited(SongEdit::Final, tick);
         self.selected_channel = at;
-        self.navigate(Nav::EditClip(ClipKey {
-            channel: at,
-            lane: 0,
-            id,
-        }));
+        if let Some(id) = clip {
+            self.navigate(Nav::EditClip(ClipKey {
+                channel: at,
+                lane: 0,
+                id,
+            }));
+        }
     }
 
     /// Deletes channel `index` (not the master).
