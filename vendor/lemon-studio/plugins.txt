@@ -32,6 +32,5 @@ os-engine/src/sample.rs
 tesla
 lemon-reverb
 lemon-limiter
-lemon-drop
 lemon-soundfont
 smith

@@ -19,13 +19,16 @@ Controllers and tools: Lemon Peak Controller, Lemon Formula Controller, Tesla (a
 |---|---|---|
 | Lemon Reverb | plate reverb | org.openstudio.lemon-reverb |
 | Lemon Limiter | limiter, compressor and noise gate | org.openstudio.lemon-limiter |
-| Lemon Drop | audio visualizer (oscilloscope, spectrum, meter, vectorscope) | org.openstudio.lemon-drop |
 | Lemon SoundFont Player | SoundFont 2 player | org.openstudio.lemon-soundfont |
 | Smith | additive synthesizer | org.openstudio.smith |
 
 They come from Lemon Studio at the same pinned commit (`vendor/lemon-studio/plugins.txt`,
 `tools/sync-lemon-plugins.sh`), are in `src/plugins/builtin.rs`, and run on every platform,
 Android included.
+
+Lemon Drop (the visualizer) is left out: it needs upstream's floating-window API in `os-plugkit`
+(`Window::win`, `set_rect`, `monitors`…), which Honeydew's embedded-editor `os-plugkit` does not have.
+Adding it means porting that window code first.
 
 To add another the same way:
 

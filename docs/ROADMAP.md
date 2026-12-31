@@ -15,7 +15,7 @@ the Honeydew fork and the best parts of its forks. Everything stays GPL-3.0-or-l
 
 | # | Feature | Source | Size |
 |---|---|---|---|
-| 1 | ~~Add the five unbundled Lemon Studio plugins~~ — done (Lemon Reverb, Lemon Limiter, Lemon Drop, Lemon SoundFont Player, Smith) | upstream Lemon Studio | done |
+| 1 | ~~Add the unbundled Lemon Studio plugins~~ — done: Lemon Reverb, Lemon Limiter, Lemon SoundFont Player, Smith (Lemon Drop needs os-plugkit's floating-window API first) | upstream Lemon Studio | done |
 | 2 | Android MIDI input (AMidi over JNI; `midir` is desktop-only) | new | medium |
 | 3 | MCP control on Android (enable the control bridge on mobile, token in app settings, Wi-Fi option) | jikk12kk-bot-bot fork | medium |
 | 4 | Stem separation, offline (SCNet model, ~20 MB, MIT) | jikk12kk-bot-bot fork | medium |

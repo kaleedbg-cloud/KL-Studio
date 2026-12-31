@@ -55,7 +55,6 @@ const ENTRIES: &[*const c_void] = &lemon_plugins![
     pulp_filter,
     lemon_reverb,
     lemon_limiter,
-    lemon_drop,
     lemon_soundfont,
     smith,
 ];
@@ -88,7 +87,6 @@ const VST3_CLASSES: &[(&str, &[u8; 16])] = &[
     ("org.openstudio.lemon-slicer", b"LemonStudioSlicr"),
     ("org.openstudio.lemon-reverb", b"LemonStudioRevrb"),
     ("org.openstudio.lemon-limiter", b"LemonStudioLimit"),
-    ("org.openstudio.lemon-drop", b"LemonStudioDrops"),
     ("org.openstudio.lemon-soundfont", b"LemonStudioSFont"),
     ("org.openstudio.smith", b"LemonStudioSmith"),
 ];
