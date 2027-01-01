@@ -3093,6 +3093,7 @@ mod component {
             "{:?}",
             rig.all
         );
+        rig.all.clear();
         rig.tap(rig.text("Apply").unwrap());
         rig.frame(vec![]);
         // It re-syncs whatever it changed, and hides the selection.
