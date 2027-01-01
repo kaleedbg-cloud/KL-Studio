@@ -3086,7 +3086,10 @@ mod component {
         // It opens playing the audition, from the loop's start.
         assert!(
             rig.all.contains(&PianoRollAction::Play)
-                && rig.all.iter().any(|a| matches!(a, PianoRollAction::Seek(_))),
+                && rig
+                    .all
+                    .iter()
+                    .any(|a| matches!(a, PianoRollAction::Seek(_))),
             "{:?}",
             rig.all
         );
