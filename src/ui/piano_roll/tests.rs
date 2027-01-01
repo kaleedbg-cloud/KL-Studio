@@ -3083,7 +3083,13 @@ mod component {
         // The panel shows, and its preview is in the clip: the song plays it, looped over the selection.
         assert!(rig.text("Apply").is_some(), "the panel shows");
         assert_ne!(rig.events(), &notes[..], "the preview is in the clip");
-        assert!(rig.all.is_empty());
+        // It opens playing the audition, from the loop's start.
+        assert!(
+            rig.all.contains(&PianoRollAction::Play)
+                && rig.all.iter().any(|a| matches!(a, PianoRollAction::Seek(_))),
+            "{:?}",
+            rig.all
+        );
         rig.tap(rig.text("Apply").unwrap());
         rig.frame(vec![]);
         // It re-syncs whatever it changed, and hides the selection.
