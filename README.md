@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/branding/honeydew.svg" width="160" alt="KL Studio logo"></p>
+<p align="center"><img src="assets/branding/honeydew-256.png" width="160" alt="KL Studio logo"></p>
 <h1 align="center">KL Studio</h1>
 <p align="center">A free, open-source music studio for Android — a fork of <a href="https://github.com/daijro/honeydew">Honeydew</a>, a clean-room reimplementation of FL Studio Mobile written in Rust.</p>
 <p align="center">Targets Android 13+ (minSdk 33), and still builds for Windows, Linux, macOS and the browser.</p>
@@ -269,7 +269,7 @@ Honeydew is an independent project, not affiliated with or endorsed by Image-Lin
 - **Plugin hosting, FLP support, Lemon Reverb, Lemon Limiter, Lemon Trio, Lemon Sampler, Lemon Parametric EQ, Citrus, Lemon Drum Sampler and Lemon Slicer:** from Lemon Studio by ItsAlphaNeon; see [Code from Lemon Studio](#code-from-lemon-studio) below.
 - **Lemon Studio's small effects, Lemon Delay, Lemon Vocoder, Press and Pulp Filter:** from Lemon Studio by ItsAlphaNeon too.
 - **Font:** Open Sans SemiCondensed SemiBold, SIL Open Font License 1.1 ([`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)).
-- **Icon:** a derivative of "Melon" by afitrose, licensed as Free for commercial use WITH ATTRIBUTION.
+- **Icon:** KL Studio's own artwork.
 - **Sounds:** the bundled instruments, drum kits, one-shots, effects, loops and waveforms come from the sources below. Full notices are in the app under SETTINGS → Sound credits.
 
 <details>

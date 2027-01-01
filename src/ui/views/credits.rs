@@ -15,8 +15,7 @@ use crate::content::bundle::Credit;
 use crate::content::{Bundle, web};
 
 /// The logo's credit, as the README gives it.
-pub const LOGO: &str = "The icon is a derivative of \"Melon\" by afitrose. It is licensed as Free for commercial use \
-                        WITH ATTRIBUTION.";
+pub const LOGO: &str = "The icon is KL Studio's own artwork.";
 /// The plugin hosting's credit (the desktop's; `vendor/lemon-studio`).
 const PLUGIN_HOSTS: &str = "VST3, VST2 and CLAP plugin hosting: Lemon Studio by ItsAlphaNeon (GPL-3.0-or-later), \
                             https://github.com/ItsAlphaNeon/Lemon-Studio";

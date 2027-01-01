@@ -2,8 +2,8 @@
 
 This app includes the third-party software below, each under its own license.
 
-The Honeydew logo (`assets/branding/`) is a derivative of "Melon" by afitrose, licensed as Free for commercial use WITH
-ATTRIBUTION; see [`assets/branding/README.md`](assets/branding/README.md).
+The KL Studio icon (`assets/branding/`, `android/app/src/main/res/drawable-nodpi/honeydew.png`) is KL Studio's own
+artwork; see [`assets/branding/README.md`](assets/branding/README.md).
 
 ## Lemon Studio `os-flp` (FL Studio project files)
 
