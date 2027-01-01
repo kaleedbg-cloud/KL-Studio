@@ -829,7 +829,16 @@ impl PianoRoll {
             cx,
         );
         if let Some(lane) = lane {
-            self.graph_lane(ui, id, (lane, None, &ghosts), &g, song, color, cx, &mut actions);
+            self.graph_lane(
+                ui,
+                id,
+                (lane, None, &ghosts),
+                &g,
+                song,
+                color,
+                cx,
+                &mut actions,
+            );
         } else {
             // The lane went mid-drag: the drag ends as its release would.
             let events = self.clip(song).map_or(&[][..], |c| &c.events);
@@ -952,7 +961,13 @@ impl PianoRoll {
         let mut actions = self.end_touch();
         self.audition(song, None, &mut actions);
         if self.humanize_from.is_some() {
-            self.humanize_audition(song, None, Some(humanize::Close::Cancel), false, &mut actions);
+            self.humanize_audition(
+                song,
+                None,
+                Some(humanize::Close::Cancel),
+                false,
+                &mut actions,
+            );
         }
         let column = column_keys(&std::mem::take(&mut self.keys_down));
         for key in column.into_iter().chain(self.gate.take().map(|g| g.0)) {
@@ -2371,7 +2386,11 @@ impl PianoRoll {
             };
             let span = humanize_span(clip, &self.selected);
             let (clip, play_loop) = (clip.clone(), song.play_loop);
-            self.humanize_from = Some(HumanizeAudition { clip, play_loop, span });
+            self.humanize_from = Some(HumanizeAudition {
+                clip,
+                play_loop,
+                span,
+            });
         }
         let Some(audition) = self.humanize_from.take() else {
             return;
@@ -2382,7 +2401,9 @@ impl PianoRoll {
             (Some(panel), None) => {
                 // The preview into the clip, and the loop over the selection.
                 let preview = panel.preview(&audition.clip.events, &self.selected);
-                if let Some(clip) = self.clip_mut(song) && clip.events != preview {
+                if let Some(clip) = self.clip_mut(song)
+                    && clip.events != preview
+                {
                     clip.events = preview;
                     actions.push(PianoRollAction::Audition);
                 }
