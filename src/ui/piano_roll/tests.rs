@@ -3080,9 +3080,9 @@ mod component {
         let notes: Vec<Event> = (0..8).map(|i| n(64 + i * 64, 32.0, 60 + i as u8)).collect();
         let mut rig = Rig::new(notes.clone());
         more(&mut rig, "Humanize");
-        // The panel previews; the song waits for `Apply`.
+        // The panel shows, and its preview is in the clip: the song plays it, looped over the selection.
         assert!(rig.text("Apply").is_some(), "the panel shows");
-        assert_eq!(rig.events(), &notes[..]);
+        assert_ne!(rig.events(), &notes[..], "the preview is in the clip");
         assert!(rig.all.is_empty());
         rig.tap(rig.text("Apply").unwrap());
         rig.frame(vec![]);

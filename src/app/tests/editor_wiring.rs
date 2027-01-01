@@ -1895,12 +1895,19 @@ fn humanize_previews_until_apply_which_is_one_undo_step_and_cancel_none() {
         rig.release(slider.right_center() + vec2(U, 0.0));
         rig.frame(vec![]);
     };
+    let before_loop = rig.app.song.play_loop;
     rig.note_menu("Humanize");
     shift(&mut rig);
-    assert_eq!(rig.notes(1), before, "the preview leaves the song alone");
+    // The panel's preview is in the clip while it is open, so the song plays it: the audition, in a loop over the
+    // selected notes, from the loop's start, and playing as the panel opens.
+    assert_ne!(rig.notes(1), before, "the preview is in the clip");
+    assert!(rig.app.main_screen.playing, "the audition plays");
+    assert_ne!(rig.app.song.play_loop, before_loop, "the audition's loop");
     rig.click_id(panel.with("cancel"));
     rig.frame(vec![]);
     assert_eq!(rig.notes(1), before);
+    assert!(!rig.app.main_screen.playing, "closing stops the audition");
+    assert_eq!(rig.app.song.play_loop, before_loop);
     assert_eq!(rig.app.history.steps(), steps);
 
     rig.note_menu("Humanize");

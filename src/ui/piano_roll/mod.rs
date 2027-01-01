@@ -106,9 +106,11 @@
 //!   next step.
 //! - `Humanize` opens the Humanize panel ([`humanize`], issue #29: it used to have no dialog), its seed
 //!   drawn per use from the std hasher's random keys and egui's clock (OS entropy natively; on the web the keys are
-//!   fixed, so the clock varies it). While it is open the roll draws its preview in place of the notes, on the grid
-//!   and in the graph lane, and hides the floating row; its `Apply` writes the preview, re-sorted, deselects and
-//!   re-syncs.
+//!   fixed, so the clock varies it). While it is open its preview is in the clip, as the Generate panel's is, and the
+//!   transport plays it in a loop over the selected notes (the clip's span with no selection) from the loop's start:
+//!   it starts as the panel opens, and a slider change writes the preview again and restarts the loop
+//!   ([`PianoRoll::humanize_audition`]). The roll hides the floating row; its `Apply` keeps the preview, re-sorted,
+//!   deselects and re-syncs, and any other close puts the clip and the play loop back and stops the transport.
 //! - Contributor feature (PR #87): the transport bar's GENERATE opens the Generate panel ([`generate`],
 //!   [`compose`]): a chord progression and a melody for the clip, in the project's key and scale or the panel's own.
 //!   While it is open its result is in the clip, as `Apply` leaves it, so that the song plays it: the
@@ -308,6 +310,14 @@ pub struct RollOptions {
     pub recording: bool,
 }
 
+/// The Humanize panel's audition ([`PianoRoll::humanize_audition`]): the clip as it was when the panel opened, the play
+/// loop the song had then, and the song ticks the audition loops.
+struct HumanizeAudition {
+    clip: Clip,
+    play_loop: Option<(u32, u32)>,
+    span: (u64, u64),
+}
+
 /// The piano roll of one clip: which clip, the snap setting, and view and gesture state.
 pub struct PianoRoll {
     pub channel: usize,
@@ -368,6 +378,10 @@ pub struct PianoRoll {
     /// The clip the Generate panel opened on, as it was then, and its lane: the panel's preview is in it meanwhile
     /// ([`Self::audition`]).
     generate_from: Option<(usize, Clip)>,
+    /// The Humanize panel's audition while its panel is open ([`Self::humanize_audition`]).
+    humanize_from: Option<HumanizeAudition>,
+    /// The transport plays ([`RollOptions::playing`]).
+    playing: bool,
     /// The ghost notes the last frame drew, for a long press on one (#154, a Honeydew change).
     drawn_ghosts: Vec<Ghost>,
 }
@@ -512,6 +526,8 @@ impl PianoRoll {
             knob: PlayheadKnob::default(),
             recording: false,
             generate_from: None,
+            humanize_from: None,
+            playing: false,
             drawn_ghosts: Vec::new(),
         }
     }
@@ -654,6 +670,7 @@ impl PianoRoll {
         let grid = body.with_min_x(keys.right() + m.t());
         let id = Id::new("piano_roll");
         self.recording = opts.recording;
+        self.playing = opts.playing;
         let mut actions = std::mem::take(&mut self.pending);
         // A new note's sound ends after its gate.
         let now = ui.input(|i| i.time);
@@ -738,14 +755,7 @@ impl PianoRoll {
             .map(|c| crate::app::note_record::live(c, opts.playhead, bpb));
         let shown = live.as_ref().or(self.clip(song));
         let events = shown.map_or(&[][..], |c| &c.events);
-        // The Humanize panel's preview, in the notes' order (so the selection still fits it), drawn in their place (the
-        // Generate panel's is in the clip: `Self::audition`).
-        // ponytail: recomputed every frame the panel shows; keep it by (panel, events) if a huge clip makes that show.
-        let preview = match self.menu {
-            Some(Menu::Humanize(panel)) => Some(panel.preview(events, &self.selected)),
-            _ => None,
-        };
-        let events = preview.as_deref().unwrap_or(events);
+        // The Humanize panel's preview is in the clip, as the Generate panel's (`Self::humanize_audition`).
         let loop_ticks = shown.map_or(BEAT * f64::from(bpb), |c| c.loop_len_beats * BEAT);
         let color = channel_color(
             song.channels.get(self.channel).map_or(0.0, |c| c.hue),
@@ -819,17 +829,7 @@ impl PianoRoll {
             cx,
         );
         if let Some(lane) = lane {
-            let preview = preview.as_deref();
-            self.graph_lane(
-                ui,
-                id,
-                (lane, preview, &ghosts),
-                &g,
-                song,
-                color,
-                cx,
-                &mut actions,
-            );
+            self.graph_lane(ui, id, (lane, None, &ghosts), &g, song, color, cx, &mut actions);
         } else {
             // The lane went mid-drag: the drag ends as its release would.
             let events = self.clip(song).map_or(&[][..], |c| &c.events);
@@ -951,6 +951,9 @@ impl PianoRoll {
         self.menu = None;
         let mut actions = self.end_touch();
         self.audition(song, None, &mut actions);
+        if self.humanize_from.is_some() {
+            self.humanize_audition(song, None, Some(humanize::Close::Cancel), false, &mut actions);
+        }
         let column = column_keys(&std::mem::take(&mut self.keys_down));
         for key in column.into_iter().chain(self.gate.take().map(|g| g.0)) {
             actions.push(PianoRollAction::Note {
@@ -2121,6 +2124,10 @@ impl PianoRoll {
     ) {
         let ctx = ui.ctx();
         let bounds = ctx.content_rect();
+        // A Humanize panel that went without a close (another menu, another clip): its audition is cancelled.
+        if !matches!(self.menu, Some(Menu::Humanize(_))) && self.humanize_from.is_some() {
+            self.humanize_audition(song, None, Some(humanize::Close::Cancel), false, actions);
+        }
         match self.menu {
             Some(Menu::Snap) => {
                 // Beside the time modes, the value snap of the graph lane's item (#32): its percents, then Vel's MIDI
@@ -2186,10 +2193,9 @@ impl PianoRoll {
                 let was = panel;
                 let close = humanize::show(ctx, cx, id.with("humanize"), over, ink, &mut panel);
                 self.menu = close.is_none().then_some(Menu::Humanize(panel));
-                if close == Some(humanize::Close::Apply) {
-                    self.humanize(panel, song, actions);
-                }
-                // The preview was drawn before the panel changed: draw it again.
+                // The audition: the preview in the clip, played in a loop over the selected notes.
+                self.humanize_audition(song, Some(&panel), close, panel != was, actions);
+                // The preview was in the clip before the panel changed: draw it again.
                 if close.is_some() || panel != was {
                     ctx.request_repaint();
                 }
@@ -2344,27 +2350,81 @@ impl PianoRoll {
         }
     }
 
-    /// The Humanize panel's `Apply`: its preview into the clip, re-sorted, the selection hidden, one final edit that
+    /// The Humanize panel's audition: while the panel shows, its preview is in the clip (as the Generate panel's,
+    /// [`Self::audition`]), so the song plays it, and the transport loops it over the selected notes (the clip's span
+    /// with no selection). The panel opens playing from the loop's start; a slider change writes the preview again and
+    /// restarts the loop from there. `Apply` keeps the preview as one final edit, re-sorted, the selection hidden, that
     /// re-syncs whatever it changed (nothing, or only velocities, which the song diff alone takes for a graph-lane
-    /// edit).
-    fn humanize(
+    /// edit); any other close puts the clip's notes and the song's play loop back and stops the transport.
+    fn humanize_audition(
         &mut self,
-        panel: humanize::Panel,
         song: &mut Song,
+        panel: Option<&humanize::Panel>,
+        close: Option<humanize::Close>,
+        changed: bool,
         actions: &mut Vec<PianoRollAction>,
     ) {
-        let bpb = song.time_sig.bar_beats();
-        let Some(clip) = self.clip_mut(song) else {
+        let opening = self.humanize_from.is_none();
+        if opening {
+            let Some(clip) = self.clip(song) else {
+                return;
+            };
+            let span = humanize_span(clip, &self.selected);
+            let (clip, play_loop) = (clip.clone(), song.play_loop);
+            self.humanize_from = Some(HumanizeAudition { clip, play_loop, span });
+        }
+        let Some(audition) = self.humanize_from.take() else {
             return;
         };
-        let before = clip.events.clone();
-        clip.events = panel.preview(&clip.events, &self.selected);
-        self.selected.fill(false);
-        sort(&mut clip.events, &mut self.selected);
-        if clip.events != before {
-            clip.fit_loop(bpb);
+        let (from, to) = audition.span;
+        let (playing, bpb) = (self.playing, song.time_sig.bar_beats());
+        match (panel, close) {
+            (Some(panel), None) => {
+                // The preview into the clip, and the loop over the selection.
+                let preview = panel.preview(&audition.clip.events, &self.selected);
+                if let Some(clip) = self.clip_mut(song) && clip.events != preview {
+                    clip.events = preview;
+                    actions.push(PianoRollAction::Audition);
+                }
+                song.play_loop = Some((from as u32, to as u32));
+                // The panel opens playing at the loop's start; a slider change restarts the loop from there.
+                if opening {
+                    actions.push(PianoRollAction::Seek(from));
+                    if !playing {
+                        actions.push(PianoRollAction::Play);
+                    }
+                } else if changed {
+                    actions.push(PianoRollAction::Seek(from));
+                }
+                self.humanize_from = Some(audition);
+            }
+            (Some(_), Some(humanize::Close::Apply)) => {
+                // The preview stays: one final edit, the undo step from the clip the panel opened on.
+                if let Some(clip) = self.clip_mut(song) {
+                    self.selected.fill(false);
+                    sort(&mut clip.events, &mut self.selected);
+                    if clip.events != audition.clip.events {
+                        clip.fit_loop(bpb);
+                    }
+                }
+                actions.push(PianoRollAction::Resync);
+                song.play_loop = audition.play_loop;
+                if playing {
+                    actions.push(PianoRollAction::SetPlayhead(from));
+                }
+            }
+            _ => {
+                // Cancelled (Cancel, Escape, a tap outside, or the roll hidden): the notes as they were.
+                if let Some(clip) = self.clip_mut(song) {
+                    clip.events = audition.clip.events;
+                }
+                actions.push(PianoRollAction::Audition);
+                song.play_loop = audition.play_loop;
+                if playing {
+                    actions.push(PianoRollAction::SetPlayhead(from));
+                }
+            }
         }
-        actions.push(PianoRollAction::Resync);
     }
 
     /// The Generate panel's preview goes into the clip it opened on while `panel` shows, so that the song plays it:
@@ -2577,6 +2637,38 @@ pub(crate) fn keys_id() -> Id {
 }
 
 /// The keys the key column's `fingers` play, each once.
+/// The song ticks the Humanize audition loops: from the first selected note's start to the last selected note's end,
+/// where the clip plays that content; the clip's span ([`crate::ui::preview::span`]) when no note is selected.
+fn humanize_span(clip: &Clip, selected: &[bool]) -> (u64, u64) {
+    let mut extent: Option<(f64, f64)> = None;
+    for (i, event) in clip.events.iter().enumerate() {
+        let Event::Note { pos, len_beats, .. } = event else {
+            continue;
+        };
+        if !selected.get(i).copied().unwrap_or(false) {
+            continue;
+        }
+        let (s, e) = (f64::from(*pos), f64::from(*pos) + len_beats * BEAT);
+        extent = Some(match extent {
+            Some((a, b)) => (a.min(s), b.max(e)),
+            None => (s, e),
+        });
+    }
+    if let Some((s, e)) = extent {
+        let from = clip.song_tick(s.round().max(0.0) as u32);
+        let from = from.unwrap_or(u64::from(clip.start_tick) + s.round().max(0.0) as u64);
+        let to = clip.song_tick(e.round().max(1.0) as u32);
+        let to = to.unwrap_or(from + (e - s).round().max(1.0) as u64);
+        if to > from {
+            return (from, to);
+        }
+    }
+    match crate::ui::preview::span(clip) {
+        Some((s, e)) if e > s => (s as u64, e as u64),
+        _ => (u64::from(clip.start_tick), u64::from(clip.start_tick) + 1),
+    }
+}
+
 /// The clip as the Generate panel's `Apply` leaves `from`, the clip as the panel found it, in the project's `scale`,
 /// `bpb` beats a bar: its notes anew, sorted; the loop fitted to them (the roll's rule, which may shrink it) and at
 /// least the panel's bars; a length of its own grown to show that loop whole, never shrunk.
