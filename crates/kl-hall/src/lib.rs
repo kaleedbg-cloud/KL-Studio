@@ -149,8 +149,8 @@ impl Plugin for KlHall {
     ) -> bool {
         self.sample_rate = buffer_config.sample_rate;
         let scale = (self.sample_rate / 44100.0).max(1.0);
-        for i in 0..4 {
-            let len = (LENGTHS[i] as f32 * 2.0 * scale) as usize + 4;
+        for (i, &length) in LENGTHS.iter().enumerate() {
+            let len = (length as f32 * 2.0 * scale) as usize + 4;
             self.lines[i] = vec![0.0; len];
         }
         self.pre = vec![0.0; (0.2 * self.sample_rate) as usize + 4];
@@ -178,7 +178,9 @@ impl Plugin for KlHall {
         let channels = buffer.as_slice();
         let rate = self.sample_rate.max(1.0);
         let scale = (rate / 44100.0).max(1.0);
-        for i in 0..samples {
+        let (head, tail) = channels.split_at_mut(1);
+        let pairs = head[0].iter_mut().zip(tail[0].iter_mut()).take(samples);
+        for (left_ch, right_ch) in pairs {
             let size = self.params.size.smoothed.next() / 100.0;
             let decay = self.params.decay.smoothed.next() / 100.0;
             let damping = self.params.damping.smoothed.next() / 100.0;
@@ -186,7 +188,7 @@ impl Plugin for KlHall {
             let mix = self.params.mix.smoothed.next() / 100.0;
 
             // The mono sum feeds the network; the two sides are the dry signal kept as it is.
-            let mono = (channels[0][i] + channels[1][i]) * 0.5;
+            let mono = (*left_ch + *right_ch) * 0.5;
 
             // The pre-delay line.
             let pre_at = (self.pre_write + self.pre.len()
@@ -210,16 +212,16 @@ impl Plugin for KlHall {
             // The Householder matrix: y = v - (2/4) * sum(v), which mixes the four without a gain build-up.
             let sum = v[0] + v[1] + v[2] + v[3];
             let feedback = 0.5 + 0.45 * decay;
-            for line in 0..4 {
-                let mixed = v[line] - 0.5 * sum;
+            for (line, &v_line) in v.iter().enumerate() {
+                let mixed = v_line - 0.5 * sum;
                 self.lines[line][self.write[line]] = delayed * 0.3 + mixed * feedback;
                 self.write[line] = (self.write[line] + 1) % self.lines[line].len();
             }
             // The two sides take different pairs of lines, so the tail is wide.
             let wet_l = (v[0] + v[2]) * 0.6;
             let wet_r = (v[1] + v[3]) * 0.6;
-            channels[0][i] += (wet_l - channels[0][i]) * mix;
-            channels[1][i] += (wet_r - channels[1][i]) * mix;
+            *left_ch += (wet_l - *left_ch) * mix;
+            *right_ch += (wet_r - *right_ch) * mix;
         }
         ProcessStatus::Normal
     }
