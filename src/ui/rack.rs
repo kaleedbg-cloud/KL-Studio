@@ -2189,7 +2189,13 @@ impl RackPanel {
 
     /// The card's factory presets (KL Studio's own plugins, [`crate::plugins::builtin::presets`]): a pick writes the
     /// preset's normalized values into the module's params, after `Enable`.
-    fn preset_menu(&mut self, ui: &Ui, cx: &UiCtx, channel: &mut Channel, actions: &mut RackActions) {
+    fn preset_menu(
+        &mut self,
+        ui: &Ui,
+        cx: &UiCtx,
+        channel: &mut Channel,
+        actions: &mut RackActions,
+    ) {
         let Some((id, at)) = self.preset_menu else {
             return;
         };
@@ -2197,7 +2203,12 @@ impl RackPanel {
             self.preset_menu = None;
             return;
         };
-        let presets = match module.file.plugin.as_deref().and_then(crate::plugins::builtin::of) {
+        let presets = match module
+            .file
+            .plugin
+            .as_deref()
+            .and_then(crate::plugins::builtin::of)
+        {
             Some(builtin) => crate::plugins::builtin::presets(builtin.uid),
             None => Vec::new(),
         };

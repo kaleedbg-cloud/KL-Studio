@@ -40,10 +40,17 @@ impl Default for KlDuckParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" dB")
             .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            depth: FloatParam::new("Depth", 12.0, FloatRange::Linear { min: 0.0, max: 48.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            depth: FloatParam::new(
+                "Depth",
+                12.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 48.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
             attack: FloatParam::new(
                 "Attack",
                 5.0,
@@ -68,10 +75,17 @@ impl Default for KlDuckParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }

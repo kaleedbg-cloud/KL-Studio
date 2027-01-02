@@ -39,10 +39,17 @@ impl Default for KlGateParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" dB")
             .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            range: FloatParam::new("Range", -40.0, FloatRange::Linear { min: -80.0, max: 0.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            range: FloatParam::new(
+                "Range",
+                -40.0,
+                FloatRange::Linear {
+                    min: -80.0,
+                    max: 0.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
             attack: FloatParam::new(
                 "Attack",
                 1.0,
@@ -67,10 +74,17 @@ impl Default for KlGateParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            hold: FloatParam::new("Hold", 20.0, FloatRange::Linear { min: 0.0, max: 500.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            hold: FloatParam::new(
+                "Hold",
+                20.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 500.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -213,7 +227,11 @@ impl ClapPlugin for KlGate {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Gate: noise gate");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Gate, ClapFeature::Mixing];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Gate,
+        ClapFeature::Mixing,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlGate);

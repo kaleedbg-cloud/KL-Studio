@@ -41,14 +41,28 @@ impl Default for KlAutowahParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" Hz")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            depth: FloatParam::new("Depth", 70.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            reso: FloatParam::new("Resonance", 60.0, FloatRange::Linear { min: 0.0, max: 95.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            depth: FloatParam::new(
+                "Depth",
+                70.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            reso: FloatParam::new(
+                "Resonance",
+                60.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 95.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
             speed: FloatParam::new(
                 "Speed",
                 15.0,
@@ -61,10 +75,17 @@ impl Default for KlAutowahParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }

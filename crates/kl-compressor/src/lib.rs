@@ -49,9 +49,16 @@ impl Default for KlCompressorParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" dB")
             .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            ratio: FloatParam::new("Ratio", 4.0, FloatRange::Linear { min: 1.0, max: 20.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_value_to_string(Arc::new(|v| format!("{v:.1}:1"))),
+            ratio: FloatParam::new(
+                "Ratio",
+                4.0,
+                FloatRange::Linear {
+                    min: 1.0,
+                    max: 20.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_value_to_string(Arc::new(|v| format!("{v:.1}:1"))),
             attack: FloatParam::new(
                 "Attack",
                 10.0,
@@ -76,14 +83,28 @@ impl Default for KlCompressorParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            knee: FloatParam::new("Knee", 6.0, FloatRange::Linear { min: 0.0, max: 18.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            makeup: FloatParam::new("Makeup", 0.0, FloatRange::Linear { min: 0.0, max: 24.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            knee: FloatParam::new(
+                "Knee",
+                6.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 18.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            makeup: FloatParam::new(
+                "Makeup",
+                0.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 24.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
             mix: FloatParam::new(
                 "Mix",
                 100.0,
@@ -232,7 +253,15 @@ pub const PRESETS: &[Preset] = &[
 /// `params`, after `Enable`), which the app writes into a module to load the preset.
 pub fn preset_values() -> Vec<(&'static str, Vec<f32>)> {
     let p = KlCompressorParams::default();
-    let fields = [&p.threshold, &p.ratio, &p.attack, &p.release, &p.knee, &p.makeup, &p.mix];
+    let fields = [
+        &p.threshold,
+        &p.ratio,
+        &p.attack,
+        &p.release,
+        &p.knee,
+        &p.makeup,
+        &p.mix,
+    ];
     (PRESETS.iter())
         .map(|preset| {
             let values = (fields.iter().zip(preset.values.iter()))
@@ -248,7 +277,11 @@ impl ClapPlugin for KlCompressor {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Compressor: dynamics compressor");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Compressor, ClapFeature::Mixing];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Compressor,
+        ClapFeature::Mixing,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlCompressor);

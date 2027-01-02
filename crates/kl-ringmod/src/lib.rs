@@ -35,14 +35,28 @@ impl Default for KlRingModParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" Hz")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            offset: FloatParam::new("Stereo offset", 0.0, FloatRange::Linear { min: 0.0, max: 50.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" Hz")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            offset: FloatParam::new(
+                "Stereo offset",
+                0.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 50.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" Hz")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }

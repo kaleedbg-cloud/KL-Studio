@@ -35,26 +35,61 @@ pub struct KlReverbParams {
 impl Default for KlReverbParams {
     fn default() -> Self {
         Self {
-            size: FloatParam::new("Room size", 70.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            damping: FloatParam::new("Damping", 50.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            width: FloatParam::new("Width", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            predelay: FloatParam::new("Pre-delay", 10.0, FloatRange::Linear { min: 0.0, max: 200.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 30.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            size: FloatParam::new(
+                "Room size",
+                70.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            damping: FloatParam::new(
+                "Damping",
+                50.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            width: FloatParam::new(
+                "Width",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            predelay: FloatParam::new(
+                "Pre-delay",
+                10.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 200.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                30.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -220,8 +255,8 @@ impl Plugin for KlReverb {
             // Freeverb's room size and damping, to the combs' feedback and lowpass.
             let feedback = 0.7 + 0.28 * size;
             let damp = 0.4 * damping;
-            let predelay_samples = ((predelay * 0.001 * rate) as usize)
-                .min(self.pre[0].len().saturating_sub(1));
+            let predelay_samples =
+                ((predelay * 0.001 * rate) as usize).min(self.pre[0].len().saturating_sub(1));
 
             let dry: [f32; 2] = [
                 channels[0].get(i).copied().unwrap_or(0.0),
@@ -311,7 +346,11 @@ impl ClapPlugin for KlReverb {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Reverb: algorithmic reverb");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Reverb, ClapFeature::Mixing];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Reverb,
+        ClapFeature::Mixing,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlReverb);

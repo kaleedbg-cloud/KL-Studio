@@ -22,10 +22,17 @@ pub struct KlImagerParams {
 impl Default for KlImagerParams {
     fn default() -> Self {
         Self {
-            width: FloatParam::new("Width", 120.0, FloatRange::Linear { min: 0.0, max: 200.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            width: FloatParam::new(
+                "Width",
+                120.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 200.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
             bass: FloatParam::new(
                 "Mono bass",
                 120.0,
@@ -38,10 +45,17 @@ impl Default for KlImagerParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" Hz")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -172,7 +186,11 @@ impl ClapPlugin for KlImager {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Imager: stereo imager");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Stereo, ClapFeature::Mastering];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Stereo,
+        ClapFeature::Mastering,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlImager);

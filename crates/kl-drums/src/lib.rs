@@ -61,30 +61,72 @@ pub struct KlDrumsParams {
 impl Default for KlDrumsParams {
     fn default() -> Self {
         Self {
-            level: FloatParam::new("Level", -6.0, FloatRange::Linear { min: -36.0, max: 6.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            kick_pitch: FloatParam::new("Kick pitch", 55.0, FloatRange::Linear { min: 35.0, max: 90.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" Hz")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            kick_decay: FloatParam::new("Kick decay", 260.0, FloatRange::Linear { min: 40.0, max: 900.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            snare_tone: FloatParam::new("Snare tone", 50.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            snare_decay: FloatParam::new("Snare decay", 180.0, FloatRange::Linear { min: 40.0, max: 600.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            hat_decay: FloatParam::new("Hat decay", 60.0, FloatRange::Linear { min: 15.0, max: 500.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            level: FloatParam::new(
+                "Level",
+                -6.0,
+                FloatRange::Linear {
+                    min: -36.0,
+                    max: 6.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            kick_pitch: FloatParam::new(
+                "Kick pitch",
+                55.0,
+                FloatRange::Linear {
+                    min: 35.0,
+                    max: 90.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" Hz")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            kick_decay: FloatParam::new(
+                "Kick decay",
+                260.0,
+                FloatRange::Linear {
+                    min: 40.0,
+                    max: 900.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            snare_tone: FloatParam::new(
+                "Snare tone",
+                50.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            snare_decay: FloatParam::new(
+                "Snare decay",
+                180.0,
+                FloatRange::Linear {
+                    min: 40.0,
+                    max: 600.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            hat_decay: FloatParam::new(
+                "Hat decay",
+                60.0,
+                FloatRange::Linear {
+                    min: 15.0,
+                    max: 500.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -126,7 +168,10 @@ impl Voice {
     }
 
     fn noise(&mut self) -> f32 {
-        self.noise = self.noise.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        self.noise = self
+            .noise
+            .wrapping_mul(1_664_525)
+            .wrapping_add(1_013_904_223);
         ((self.noise >> 9) as f32 / 4_194_304.0) - 1.0
     }
 
@@ -370,7 +415,14 @@ pub const PRESETS: &[Preset] = &[
 /// `params`, after `Enable`), which the app writes into a module to load the preset.
 pub fn preset_values() -> Vec<(&'static str, Vec<f32>)> {
     let p = KlDrumsParams::default();
-    let fields = [&p.level, &p.kick_pitch, &p.kick_decay, &p.snare_tone, &p.snare_decay, &p.hat_decay];
+    let fields = [
+        &p.level,
+        &p.kick_pitch,
+        &p.kick_decay,
+        &p.snare_tone,
+        &p.snare_decay,
+        &p.hat_decay,
+    ];
     (PRESETS.iter())
         .map(|preset| {
             let values = (fields.iter().zip(preset.values.iter()))
@@ -386,7 +438,12 @@ impl ClapPlugin for KlDrums {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Drums: 8-pad drum machine");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::Instrument, ClapFeature::Drum, ClapFeature::DrumMachine, ClapFeature::Synthesizer];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::Instrument,
+        ClapFeature::Drum,
+        ClapFeature::DrumMachine,
+        ClapFeature::Synthesizer,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlDrums);

@@ -32,26 +32,61 @@ pub struct KlHallParams {
 impl Default for KlHallParams {
     fn default() -> Self {
         Self {
-            size: FloatParam::new("Room size", 60.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            decay: FloatParam::new("Decay", 70.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            damping: FloatParam::new("Damping", 45.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            predelay: FloatParam::new("Pre-delay", 15.0, FloatRange::Linear { min: 0.0, max: 200.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 25.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(50.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            size: FloatParam::new(
+                "Room size",
+                60.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            decay: FloatParam::new(
+                "Decay",
+                70.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            damping: FloatParam::new(
+                "Damping",
+                45.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            predelay: FloatParam::new(
+                "Pre-delay",
+                15.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 200.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                25.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(50.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -154,7 +189,8 @@ impl Plugin for KlHall {
             let mono = (channels[0][i] + channels[1][i]) * 0.5;
 
             // The pre-delay line.
-            let pre_at = (self.pre_write + self.pre.len() - ((predelay * 0.001 * rate) as usize).min(self.pre.len() - 1))
+            let pre_at = (self.pre_write + self.pre.len()
+                - ((predelay * 0.001 * rate) as usize).min(self.pre.len() - 1))
                 % self.pre.len();
             let delayed = self.pre[pre_at];
             self.pre[self.pre_write] = mono;

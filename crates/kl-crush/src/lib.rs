@@ -22,17 +22,38 @@ pub struct KlCrushParams {
 impl Default for KlCrushParams {
     fn default() -> Self {
         Self {
-            bits: FloatParam::new("Bits", 8.0, FloatRange::Linear { min: 2.0, max: 16.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" bit")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            downsample: FloatParam::new("Downsample", 4.0, FloatRange::Linear { min: 1.0, max: 32.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            bits: FloatParam::new(
+                "Bits",
+                8.0,
+                FloatRange::Linear {
+                    min: 2.0,
+                    max: 16.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" bit")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            downsample: FloatParam::new(
+                "Downsample",
+                4.0,
+                FloatRange::Linear {
+                    min: 1.0,
+                    max: 32.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }

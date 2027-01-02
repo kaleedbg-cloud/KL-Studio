@@ -25,10 +25,17 @@ pub struct KlLevelerParams {
 impl Default for KlLevelerParams {
     fn default() -> Self {
         Self {
-            target: FloatParam::new("Target", -18.0, FloatRange::Linear { min: -36.0, max: 0.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            target: FloatParam::new(
+                "Target",
+                -18.0,
+                FloatRange::Linear {
+                    min: -36.0,
+                    max: 0.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
             speed: FloatParam::new(
                 "Speed",
                 60.0,
@@ -41,14 +48,28 @@ impl Default for KlLevelerParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            max_gain: FloatParam::new("Max gain", 18.0, FloatRange::Linear { min: 0.0, max: 36.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            max_gain: FloatParam::new(
+                "Max gain",
+                18.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 36.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -191,7 +212,11 @@ impl ClapPlugin for KlLeveler {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Leveler: automatic leveler");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Compressor, ClapFeature::Mixing];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Compressor,
+        ClapFeature::Mixing,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlLeveler);

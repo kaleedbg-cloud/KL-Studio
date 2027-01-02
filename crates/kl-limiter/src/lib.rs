@@ -23,10 +23,17 @@ pub struct KlLimiterParams {
 impl Default for KlLimiterParams {
     fn default() -> Self {
         Self {
-            ceiling: FloatParam::new("Ceiling", -0.3, FloatRange::Linear { min: -12.0, max: 0.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(2)),
+            ceiling: FloatParam::new(
+                "Ceiling",
+                -0.3,
+                FloatRange::Linear {
+                    min: -12.0,
+                    max: 0.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(2)),
             release: FloatParam::new(
                 "Release",
                 80.0,
@@ -39,10 +46,17 @@ impl Default for KlLimiterParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            lookahead: FloatParam::new("Look-ahead", 5.0, FloatRange::Linear { min: 0.5, max: 10.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" ms")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            lookahead: FloatParam::new(
+                "Look-ahead",
+                5.0,
+                FloatRange::Linear {
+                    min: 0.5,
+                    max: 10.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" ms")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
         }
     }
 }
@@ -91,8 +105,9 @@ impl Plugin for KlLimiter {
         _context: &mut impl InitContext<Self>,
     ) -> bool {
         self.sample_rate = buffer_config.sample_rate;
-        let lookahead =
-            (self.params.lookahead.value() * 0.001 * self.sample_rate).round().max(1.0) as usize;
+        let lookahead = (self.params.lookahead.value() * 0.001 * self.sample_rate)
+            .round()
+            .max(1.0) as usize;
         self.delay = vec![vec![0.0; lookahead]; 2];
         self.write = 0;
         self.gain = 1.0;
@@ -205,7 +220,11 @@ impl ClapPlugin for KlLimiter {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Limiter: look-ahead limiter");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Limiter, ClapFeature::Mastering];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Limiter,
+        ClapFeature::Mastering,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlLimiter);

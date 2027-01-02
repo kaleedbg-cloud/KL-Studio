@@ -25,22 +25,50 @@ pub struct KlTapeParams {
 impl Default for KlTapeParams {
     fn default() -> Self {
         Self {
-            drive: FloatParam::new("Drive", 6.0, FloatRange::Linear { min: 0.0, max: 30.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            tone: FloatParam::new("Tone", 70.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            output: FloatParam::new("Output", 0.0, FloatRange::Linear { min: -12.0, max: 12.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            drive: FloatParam::new(
+                "Drive",
+                6.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 30.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            tone: FloatParam::new(
+                "Tone",
+                70.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            output: FloatParam::new(
+                "Output",
+                0.0,
+                FloatRange::Linear {
+                    min: -12.0,
+                    max: 12.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(1)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -109,7 +137,9 @@ impl Plugin for KlTape {
             let gain = 10f32.powf(drive_db / 20.0);
             // 200 Hz to 20 kHz, logarithmically.
             let cutoff = 200.0 * (100.0f32).powf(tone);
-            let coef = (-2.0 * std::f32::consts::PI * cutoff / rate).exp().clamp(0.0, 0.9999);
+            let coef = (-2.0 * std::f32::consts::PI * cutoff / rate)
+                .exp()
+                .clamp(0.0, 0.9999);
 
             for (c, channel) in channels.iter_mut().enumerate() {
                 let dry = channel[i];
@@ -173,7 +203,11 @@ impl ClapPlugin for KlTape {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("KL Tape: tape saturation");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Distortion, ClapFeature::Mixing];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[
+        ClapFeature::AudioEffect,
+        ClapFeature::Distortion,
+        ClapFeature::Mixing,
+    ];
 }
 
 os_plugkit::linked_clap_entry!(KlTape);

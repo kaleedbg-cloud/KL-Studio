@@ -42,9 +42,16 @@ impl Default for KlExpanderParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" dB")
             .with_value_to_string(formatters::v2s_f32_rounded(1)),
-            ratio: FloatParam::new("Ratio", 2.0, FloatRange::Linear { min: 1.0, max: 10.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_value_to_string(Arc::new(|v| format!("{v:.1}:1"))),
+            ratio: FloatParam::new(
+                "Ratio",
+                2.0,
+                FloatRange::Linear {
+                    min: 1.0,
+                    max: 10.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_value_to_string(Arc::new(|v| format!("{v:.1}:1"))),
             attack: FloatParam::new(
                 "Attack",
                 5.0,
@@ -69,14 +76,28 @@ impl Default for KlExpanderParams {
             .with_smoother(SmoothingStyle::Linear(20.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            range: FloatParam::new("Range", 40.0, FloatRange::Linear { min: 0.0, max: 80.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" dB")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 100.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            range: FloatParam::new(
+                "Range",
+                40.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 80.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" dB")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                100.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -199,7 +220,14 @@ pub const PRESETS: &[Preset] = &[
 /// `params`, after `Enable`), which the app writes into a module to load the preset.
 pub fn preset_values() -> Vec<(&'static str, Vec<f32>)> {
     let p = KlExpanderParams::default();
-    let fields = [&p.threshold, &p.ratio, &p.attack, &p.release, &p.range, &p.mix];
+    let fields = [
+        &p.threshold,
+        &p.ratio,
+        &p.attack,
+        &p.release,
+        &p.range,
+        &p.mix,
+    ];
     (PRESETS.iter())
         .map(|preset| {
             let values = (fields.iter().zip(preset.values.iter()))

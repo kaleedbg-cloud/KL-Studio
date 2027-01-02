@@ -41,18 +41,39 @@ impl Default for KlPingPongParams {
             .with_smoother(SmoothingStyle::Linear(50.0))
             .with_unit(" ms")
             .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            feedback: FloatParam::new("Feedback", 45.0, FloatRange::Linear { min: 0.0, max: 95.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            tone: FloatParam::new("Tone", 70.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
-            mix: FloatParam::new("Mix", 30.0, FloatRange::Linear { min: 0.0, max: 100.0 })
-                .with_smoother(SmoothingStyle::Linear(20.0))
-                .with_unit(" %")
-                .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            feedback: FloatParam::new(
+                "Feedback",
+                45.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 95.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            tone: FloatParam::new(
+                "Tone",
+                70.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
+            mix: FloatParam::new(
+                "Mix",
+                30.0,
+                FloatRange::Linear {
+                    min: 0.0,
+                    max: 100.0,
+                },
+            )
+            .with_smoother(SmoothingStyle::Linear(20.0))
+            .with_unit(" %")
+            .with_value_to_string(formatters::v2s_f32_rounded(0)),
         }
     }
 }
@@ -141,7 +162,9 @@ impl Plugin for KlPingPong {
 
             // The low-pass the repeats go through: 20 Hz to 18 kHz, logarithmically.
             let cutoff = 20.0 * (900.0f32).powf(tone);
-            let coef = (-2.0 * std::f32::consts::PI * cutoff / rate).exp().clamp(0.0, 0.9999);
+            let coef = (-2.0 * std::f32::consts::PI * cutoff / rate)
+                .exp()
+                .clamp(0.0, 0.9999);
             self.damped = right + (self.damped - right) * coef;
 
             let dry = (channels[0][i] + channels[1][i]) * 0.5;
