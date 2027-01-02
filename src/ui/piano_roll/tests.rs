@@ -1504,7 +1504,12 @@ mod component {
         let after = spans(rig.events());
         assert!(after.contains(&(512, 64.0, 70)), "{after:?}");
         assert!(after.contains(&(640, 64.0, 68)), "{after:?}");
-        assert_eq!(rig.roll.selected, [true, true, false]);
+        // The two moved notes stay selected (the sort reorders them around the third).
+        let picked: Vec<u8> = (after.iter().zip(&rig.roll.selected))
+            .filter(|(_, sel)| **sel)
+            .map(|(span, _)| span.2)
+            .collect();
+        assert_eq!(picked, [70, 68]);
     }
 
     #[test]
