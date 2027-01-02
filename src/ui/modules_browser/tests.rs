@@ -91,12 +91,33 @@ const SPEC: &[(&str, &[&str])] = &[
         "LEMON STUDIO",
         &[
             "Citrus",
+            "KL Drums",
             "Lemon Drum Sampler",
             "Lemon Sampler",
             "Lemon Slicer",
             "Lemon SoundFont Player",
             "Lemon Trio",
             "Smith",
+            "KL Autowah",
+            "KL Compressor",
+            "KL Crush",
+            "KL De-esser",
+            "KL Duck",
+            "KL Expander",
+            "KL Gate",
+            "KL Hall",
+            "KL Imager",
+            "KL Leveler",
+            "KL Limiter",
+            "KL Multiband",
+            "KL Ping-Pong",
+            "KL Pitch",
+            "KL Pump",
+            "KL Reverb",
+            "KL Ring Mod",
+            "KL Tape",
+            "KL Tremolo",
+            "KL Vibrato",
             "Lemon Balance",
             "Lemon Chorus",
             "Lemon Delay",
@@ -232,6 +253,7 @@ fn where_no_instrument_goes_the_list_leaves_out_instrument_the_synths_and_the_no
         let some = names(&super::rows("", sort, Takes::Effects));
         let synths = SYNTH_IDS.map(|(name, _)| name);
         let lemon = [
+            "KL Drums",
             "Lemon Trio",
             "Lemon Sampler",
             "Citrus",
@@ -296,6 +318,7 @@ fn search_keeps_matching_entries_and_hides_empty_sections() {
             "FILTER",
             "Spacer",
             "LEMON STUDIO",
+            "KL Expander",
             "Lemon Parametric EQ"
         ],
         "the actions are entries too"
@@ -327,6 +350,7 @@ fn search_keeps_matching_entries_and_hides_empty_sections() {
             "LEMON STUDIO",
             "Citrus",
             "Lemon Trio",
+            "KL Tremolo",
             "Lemon Formula Controller",
             "Lemon Parametric EQ",
             "Lemon Peak Controller",
@@ -917,6 +941,7 @@ fn top_level_lists_the_actions_then_the_instruments_then_the_effects_each_by_typ
             "SoundFont Player",
             // The built-in plugins, which have no type id of their own: by name.
             "Citrus",
+            "KL Drums",
             "Lemon Drum Sampler",
             "Lemon Sampler",
             "Lemon Slicer",
@@ -968,6 +993,26 @@ fn top_level_lists_the_actions_then_the_instruments_then_the_effects_each_by_typ
             "De-esser",
             "Denoise",
             "Half Time",
+            "KL Autowah",
+            "KL Compressor",
+            "KL Crush",
+            "KL De-esser",
+            "KL Duck",
+            "KL Expander",
+            "KL Gate",
+            "KL Hall",
+            "KL Imager",
+            "KL Leveler",
+            "KL Limiter",
+            "KL Multiband",
+            "KL Ping-Pong",
+            "KL Pitch",
+            "KL Pump",
+            "KL Reverb",
+            "KL Ring Mod",
+            "KL Tape",
+            "KL Tremolo",
+            "KL Vibrato",
             "Lemon Balance",
             "Lemon Chorus",
             "Lemon Delay",
@@ -1110,7 +1155,7 @@ fn a_narrower_query_clamps_the_scroll_to_the_shorter_list() {
         let mut rig = Rig::new();
         let search = rig.layout().button(0);
         rig.click(search);
-        for _ in 0..12 {
+        for _ in 0..24 {
             rig.drag(pos2(200.0, 480.0), pos2(200.0, 120.0));
         }
         assert!(rig.shows("Tesla"));

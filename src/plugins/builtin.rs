@@ -350,7 +350,8 @@ mod tests {
         );
         // 0.4.9's effects: Lemon Small FX's ten, one plugin each, Lemon Delay, Lemon Vocoder, Press and Pulp Filter, each
         // with its VST3 copy's class id and its editor's size; only Lemon Vocoder has a sidechain input.
-        let added: Vec<_> = (got[9..].iter())
+        // The Lemon Studio ones, up to where KL Studio's own begin.
+        let added: Vec<_> = (got[9..25].iter())
             .map(|&(name, uid, class, _)| {
                 (
                     name,
@@ -412,12 +413,70 @@ mod tests {
             .map(|(n, u, c)| (*n, u.as_str(), c.clone()))
             .collect();
         assert_eq!(added, want);
-        for &(name, _, _, size) in &got[9..] {
+        for &(name, _, _, size) in &got[9..25] {
             assert!(
                 size != super::FALLBACK_SIZE && size.0 > 0 && size.1 > 0,
                 "{name}: {size:?}"
             );
         }
+        // KL Studio's own (crates/kl-*), after the Lemon ones: their CLAP ids, no VST3 copy of their own and no
+        // editor (the card shows the fallback size).
+        let ours: Vec<_> = (got[25..].iter())
+            .map(|&(name, uid, class, _)| (name, uid, class.is_some()))
+            .collect();
+        let want = [
+            "kl-compressor",
+            "kl-leveler",
+            "kl-limiter",
+            "kl-gate",
+            "kl-reverb",
+            "kl-tape",
+            "kl-imager",
+            "kl-deesser",
+            "kl-drums",
+            "kl-multiband",
+            "kl-crush",
+            "kl-tremolo",
+            "kl-autowah",
+            "kl-ringmod",
+            "kl-vibrato",
+            "kl-pitch",
+            "kl-expander",
+            "kl-pump",
+            "kl-pingpong",
+            "kl-duck",
+            "kl-hall",
+        ];
+        let names = [
+            "KL Compressor",
+            "KL Leveler",
+            "KL Limiter",
+            "KL Gate",
+            "KL Reverb",
+            "KL Tape",
+            "KL Imager",
+            "KL De-esser",
+            "KL Drums",
+            "KL Multiband",
+            "KL Crush",
+            "KL Tremolo",
+            "KL Autowah",
+            "KL Ring Mod",
+            "KL Vibrato",
+            "KL Pitch",
+            "KL Expander",
+            "KL Pump",
+            "KL Ping-Pong",
+            "KL Duck",
+            "KL Hall",
+        ];
+        let want: Vec<_> = (want.iter().zip(names))
+            .map(|(id, name)| (name, format!("clap:com.kaleed.klstudio.{id}")))
+            .collect();
+        let want: Vec<_> = (want.iter())
+            .map(|(name, uid)| (*name, uid.as_str(), false))
+            .collect();
+        assert_eq!(ours, want);
         let keyed: Vec<_> = (super::all().iter())
             .filter(|b| b.sidechain())
             .map(|b| b.name)
