@@ -115,12 +115,14 @@ impl Plugin for KlImager {
         let samples = buffer.samples();
         let channels = buffer.as_slice();
         let rate = self.sample_rate.max(1.0);
-        for i in 0..samples {
+        let (head, tail) = channels.split_at_mut(1);
+        let pairs = head[0].iter_mut().zip(tail[0].iter_mut()).take(samples);
+        for (left_ch, right_ch) in pairs {
             let width = self.params.width.smoothed.next() / 100.0;
             let bass = self.params.bass.smoothed.next().max(0.0);
             let mix = self.params.mix.smoothed.next() / 100.0;
 
-            let (l, r) = (channels[0][i], channels[1][i]);
+            let (l, r) = (*left_ch, *right_ch);
             let mid = (l + r) * 0.5;
             let mut side = (l - r) * 0.5;
             // The side signal's lows taken out: what is below `bass` stays in the middle.
@@ -132,8 +134,8 @@ impl Plugin for KlImager {
             }
             side *= width;
             let (wet_l, wet_r) = (mid + side, mid - side);
-            channels[0][i] = l + (wet_l - l) * mix;
-            channels[1][i] = r + (wet_r - r) * mix;
+            *left_ch = l + (wet_l - l) * mix;
+            *right_ch = r + (wet_r - r) * mix;
         }
         ProcessStatus::Normal
     }
