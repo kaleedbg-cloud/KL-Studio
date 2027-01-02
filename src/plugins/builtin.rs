@@ -481,7 +481,8 @@ mod tests {
             .filter(|b| b.sidechain())
             .map(|b| b.name)
             .collect();
-        assert_eq!(keyed, ["Lemon Vocoder"]);
+        // KL Duck's sidechain is its aux input (the channel the duck follows).
+        assert_eq!(keyed, ["Lemon Vocoder", "KL Duck"]);
         // Each one starts and plays a block (an instrument a note, an effect a sine), every sample finite.
         for b in super::all() {
             let plugin = b.lib.clone().create(&b.desc.id).unwrap();
