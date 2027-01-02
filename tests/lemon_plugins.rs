@@ -530,7 +530,35 @@ fn a_song_saved_by_0_5_5_opens_with_its_plugins_settings() {
         .map(|b| b.name)
         .filter(|name| !saved.iter().any(|(saved, _)| saved == name))
         .collect();
-    assert_eq!(missing, ["Lemon SoundFont Player", "Smith"]);
+    // The 0.5.6 additions too: the Lemon SoundFont Player, Smith, and KL Studio's own (crates/kl-*).
+    let ours = [
+        "KL Compressor",
+        "KL Leveler",
+        "KL Limiter",
+        "KL Gate",
+        "KL Reverb",
+        "KL Tape",
+        "KL Imager",
+        "KL De-esser",
+        "KL Drums",
+        "KL Multiband",
+        "KL Crush",
+        "KL Tremolo",
+        "KL Autowah",
+        "KL Ring Mod",
+        "KL Vibrato",
+        "KL Pitch",
+        "KL Expander",
+        "KL Pump",
+        "KL Ping-Pong",
+        "KL Duck",
+        "KL Hall",
+    ];
+    let want: Vec<&str> = ["Lemon SoundFont Player", "Smith"]
+        .into_iter()
+        .chain(ours)
+        .collect();
+    assert_eq!(missing, want);
     plugins::song_replaced();
     for m in plugin_modules(&mut song) {
         m.params.truncate(1);
