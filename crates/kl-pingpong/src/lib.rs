@@ -149,7 +149,9 @@ impl Plugin for KlPingPong {
         let channels = buffer.as_slice();
         let rate = self.sample_rate.max(1.0);
         let len = self.lines[0].len();
-        for i in 0..samples {
+        let (head, tail) = channels.split_at_mut(1);
+        let pairs = head[0].iter_mut().zip(tail[0].iter_mut()).take(samples);
+        for (left_ch, right_ch) in pairs {
             let time = self.params.time.smoothed.next().clamp(1.0, LONGEST);
             let feedback = self.params.feedback.smoothed.next() / 100.0;
             let tone = self.params.tone.smoothed.next() / 100.0;
@@ -167,13 +169,13 @@ impl Plugin for KlPingPong {
                 .clamp(0.0, 0.9999);
             self.damped = right + (self.damped - right) * coef;
 
-            let dry = (channels[0][i] + channels[1][i]) * 0.5;
+            let dry = (*left_ch + *right_ch) * 0.5;
             // The left line takes the dry signal and the right line's repeat; the right takes the left's.
             self.lines[0][self.write] = dry + self.damped * feedback;
             self.lines[1][self.write] = left * feedback;
 
-            channels[0][i] = channels[0][i] + (left - channels[0][i]) * mix;
-            channels[1][i] = channels[1][i] + (right - channels[1][i]) * mix;
+            *left_ch += (left - *left_ch) * mix;
+            *right_ch += (right - *right_ch) * mix;
             self.write = (self.write + 1) % len;
         }
         ProcessStatus::Normal
