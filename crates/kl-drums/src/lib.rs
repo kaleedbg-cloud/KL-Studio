@@ -243,8 +243,7 @@ impl Voice {
                 self.phase = (self.phase + 190.0 / rate).fract();
                 let sine = (self.phase * TAU).sin();
                 let noise = self.noise();
-                let s = (sine * (1.0 - tone) + noise * tone) * self.env;
-                s
+                (sine * (1.0 - tone) + noise * tone) * self.env
             }
             Pad::ClosedHat | Pad::OpenHat => {
                 // Noise above a one-pole low-pass: the highs only.
@@ -354,18 +353,13 @@ impl Plugin for KlDrums {
                 if event.timing() > i as u32 {
                     break;
                 }
-                if let NoteEvent::NoteOn { note, velocity, .. } = event {
-                    if let Some(pad) = pad_of(note) {
-                        // A pad one note plays again takes the oldest idle voice, else its own.
-                        let at = match self.voices.iter().position(|v| v.pad == pad) {
-                            Some(at) => at,
-                            None => match self.voices.iter().position(|v| !v.active) {
-                                Some(at) => at,
-                                None => 0,
-                            },
-                        };
-                        self.voices[at].trigger(pad, velocity.clamp(0.0, 1.0), rate, &self.params);
-                    }
+                if let NoteEvent::NoteOn { note, velocity, .. } = event
+                    && let Some(pad) = pad_of(note)
+                {
+                    // A pad one note plays again takes the oldest idle voice, else its own.
+                    let idle = self.voices.iter().position(|v| !v.active).unwrap_or_default();
+                    let at = self.voices.iter().position(|v| v.pad == pad).unwrap_or(idle);
+                    self.voices[at].trigger(pad, velocity.clamp(0.0, 1.0), rate, &self.params);
                 }
                 next_event = context.next_event();
             }
