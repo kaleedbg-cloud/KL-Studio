@@ -357,8 +357,16 @@ impl Plugin for KlDrums {
                     && let Some(pad) = pad_of(note)
                 {
                     // A pad one note plays again takes the oldest idle voice, else its own.
-                    let idle = self.voices.iter().position(|v| !v.active).unwrap_or_default();
-                    let at = self.voices.iter().position(|v| v.pad == pad).unwrap_or(idle);
+                    let idle = self
+                        .voices
+                        .iter()
+                        .position(|v| !v.active)
+                        .unwrap_or_default();
+                    let at = self
+                        .voices
+                        .iter()
+                        .position(|v| v.pad == pad)
+                        .unwrap_or(idle);
                     self.voices[at].trigger(pad, velocity.clamp(0.0, 1.0), rate, &self.params);
                 }
                 next_event = context.next_event();
