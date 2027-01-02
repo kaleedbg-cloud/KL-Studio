@@ -52,8 +52,9 @@
 //!   click on empty grid that deleted nothing is `Paste` (as above).
 //! - A move's release is neither a tap nor a long press, so it brings up no floating row: the moved notes stay selected
 //!   with their handles and floating row hidden, a *quiet* selection, until a tap on a note (which selects that note),
-//!   a long press, a box, a paste or a key shows one again. Its frame and handles take no touch, and an
-//!   empty-grid tap clears it and creates a note. A handle's release shows the handles again.
+//!   a long press, a box, a paste or a key shows one again. Its handles take no touch, but its frame still moves the
+//!   selection: a drag from inside the frame (or from a selected note) moves it again, and an empty-grid tap clears it
+//!   and creates a note. A handle's release shows the handles again.
 //! - Sound: touching or tapping a note is silent. A new note sounds at velocity 1 for 150 ms; while a selection one key
 //!   tall is dragged, each key change stops the old key and plays the new one at velocity 0.7, until the release
 //!   ([`PianoRollAction::Note`]).
@@ -1438,10 +1439,11 @@ impl PianoRoll {
         now: f64,
         min_len: f64,
     ) -> Gesture {
-        // A quiet selection is not showing: its frame and its (hidden) handles take no touch.
+        // A quiet selection is not showing (its handles and floating row hidden), but its frame still moves it: a
+        // touch-down inside the frame drags the selection again, as one that shows does.
         let shown = self.selected.contains(&true) && !self.quiet;
         let frame = sel_box(g, events, &self.selected);
-        let inside = shown && frame.is_some_and(|f| f.contains(at));
+        let inside = self.selected.contains(&true) && frame.is_some_and(|f| f.contains(at));
         let prior = self.selected.clone();
         let handle = (self.handles(frame, m).into_iter()).find(|h| h.2.contains(at));
         let hit = hit_test(g, events, at);
@@ -1456,7 +1458,7 @@ impl PianoRoll {
                 self.selected = only(i, events.len());
                 (Part::Body, i)
             }
-            // Inside the showing selection's frame: it moves, the first selected note snapping.
+            // Inside the selection's frame: it moves, the first selected note snapping.
             _ => match first {
                 Some(first) if inside => (Part::Body, first),
                 _ => {

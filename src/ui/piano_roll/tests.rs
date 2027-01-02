@@ -1480,6 +1480,34 @@ mod component {
     }
 
     #[test]
+    fn a_quiet_selection_after_a_move_moves_again_from_its_frame_and_from_a_selected_note() {
+        let mut rig = Rig::new(vec![n(128, 64.0, 70), n(256, 64.0, 68), n(512, 64.0, 60)]);
+        rig.roll.selected = vec![true, true, false];
+        rig.frame(vec![]);
+        // A move, and its release: the notes stay selected, their handles hidden (quiet).
+        let from = at(140.0, 70);
+        rig.drag(from, from + vec2(64.0, 0.0));
+        assert!(rig.roll.quiet);
+        assert_eq!(rig.roll.selected, [true, true, false]);
+        // A drag from empty grid inside the selection's frame moves it again.
+        let inside = at(350.0, 69);
+        rig.drag(inside, inside + vec2(64.0, 0.0));
+        assert_eq!(
+            spans(rig.events()),
+            [(384, 64.0, 70), (512, 64.0, 68), (512, 64.0, 60)]
+        );
+        assert_eq!(rig.roll.selected, [true, true, false]);
+        assert!(rig.roll.quiet);
+        // So does a drag from a selected note.
+        let on = at(400.0, 70);
+        rig.drag(on, on + vec2(64.0, 0.0));
+        let after = spans(rig.events());
+        assert!(after.contains(&(512, 64.0, 70)), "{after:?}");
+        assert!(after.contains(&(640, 64.0, 68)), "{after:?}");
+        assert_eq!(rig.roll.selected, [true, true, false]);
+    }
+
+    #[test]
     fn a_hidden_menu_does_not_consume_empty_taps_inside_or_outside_a_selection_frame() {
         for tick in [200.0, 600.0] {
             let mut rig = Rig::new(vec![n(128, 64.0, 70), n(384, 64.0, 62)]);
