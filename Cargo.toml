@@ -38,6 +38,29 @@ sha2 = { version = "0.10.9", default-features = false }
 # (`vendor/lemon-studio/README.md`, `src/plugins/builtin.rs`). A new one is a line here and its crate in
 # `src/plugins/builtin.rs`'s `lemon_plugins!` list.
 lemon-3x-osc = { path = "vendor/lemon-studio/lemon-3x-osc", features = ["linked", "embed"] }
+# KL Studio's own dynamics plugins (Rust, nih-plug): linked into libhoneydew.so like the Lemon ones, hosted from
+# `src/plugins/builtin.rs`. Their source is `crates/kl-*`.
+kl-compressor = { path = "crates/kl-compressor" }
+kl-leveler = { path = "crates/kl-leveler" }
+kl-limiter = { path = "crates/kl-limiter" }
+kl-gate = { path = "crates/kl-gate" }
+kl-reverb = { path = "crates/kl-reverb" }
+kl-tape = { path = "crates/kl-tape" }
+kl-imager = { path = "crates/kl-imager" }
+kl-deesser = { path = "crates/kl-deesser" }
+kl-drums = { path = "crates/kl-drums" }
+kl-multiband = { path = "crates/kl-multiband" }
+kl-crush = { path = "crates/kl-crush" }
+kl-tremolo = { path = "crates/kl-tremolo" }
+kl-autowah = { path = "crates/kl-autowah" }
+kl-ringmod = { path = "crates/kl-ringmod" }
+kl-vibrato = { path = "crates/kl-vibrato" }
+kl-pitch = { path = "crates/kl-pitch" }
+kl-expander = { path = "crates/kl-expander" }
+kl-pump = { path = "crates/kl-pump" }
+kl-pingpong = { path = "crates/kl-pingpong" }
+kl-duck = { path = "crates/kl-duck" }
+kl-hall = { path = "crates/kl-hall" }
 lemon-sampler = { path = "vendor/lemon-studio/lemon-sampler", features = ["linked", "embed"] }
 lemon-parametric-eq-2 = { path = "vendor/lemon-studio/lemon-parametric-eq-2", features = ["linked", "embed"] }
 lemon-soft-clipper = { path = "vendor/lemon-studio/lemon-soft-clipper", features = ["linked", "embed"] }

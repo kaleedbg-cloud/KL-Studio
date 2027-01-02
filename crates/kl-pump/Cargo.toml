@@ -1,0 +1,14 @@
+[package]
+name = "kl-pump"
+description = "KL Pump: KL Studio's own tempo-synced ducking / trance gate, built into the app"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+nih_plug = { path = "../../vendor/nih-plug" }
+os-plugkit = { path = "../../vendor/lemon-studio/os-plugkit" }

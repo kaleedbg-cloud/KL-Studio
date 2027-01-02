@@ -6,6 +6,8 @@ import android.app.NativeActivity;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.media.AudioAttributes;
@@ -43,6 +45,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 
 public final class HoneydewActivity extends NativeActivity {
     static { System.loadLibrary("honeydew"); }
@@ -549,6 +552,30 @@ public final class HoneydewActivity extends NativeActivity {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         runOnUiThread(() -> startActivity(install));
         return true;
+    }
+
+    // The AAP (Audio Plugins for Android) plugin apps on the phone, one package name per line (Rust `aap::refresh`):
+    // the apps whose service answers one of AAP's plugin actions. Android's package visibility shows only what the
+    // manifest's <queries> lists, which names these actions.
+    public String aapPlugins() {
+        PackageManager pm = getPackageManager();
+        LinkedHashSet<String> seen = new LinkedHashSet<>();
+        for (String action : new String[] {
+                "org.androidaudioplugin.AudioPluginService.V4",
+                "org.androidaudioplugin.AudioPluginService.V3",
+                "org.androidaudioplugin.AudioPluginService.V2",
+                "org.androidaudioplugin.AudioPluginService.V1",
+                "org.androidaudioplugin.AudioPluginService"}) {
+            java.util.List<ResolveInfo> services = pm.queryIntentServices(new Intent(action), 0);
+            if (services == null) continue;
+            for (ResolveInfo info : services) {
+                ServiceInfo service = info.serviceInfo;
+                if (service != null) seen.add(service.packageName);
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (String name : seen) out.append(name).append('\n');
+        return out.toString();
     }
 
     @Override

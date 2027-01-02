@@ -55,6 +55,28 @@ const ENTRIES: &[*const c_void] = &lemon_plugins![
     pulp_filter,
     lemon_soundfont,
     smith,
+    // KL Studio's own dynamics (crates/kl-*): the same linked entries, hosted the same way.
+    kl_compressor,
+    kl_leveler,
+    kl_limiter,
+    kl_gate,
+    kl_reverb,
+    kl_tape,
+    kl_imager,
+    kl_deesser,
+    kl_drums,
+    kl_multiband,
+    kl_crush,
+    kl_tremolo,
+    kl_autowah,
+    kl_ringmod,
+    kl_vibrato,
+    kl_pitch,
+    kl_expander,
+    kl_pump,
+    kl_pingpong,
+    kl_duck,
+    kl_hall,
 ];
 
 /// Each one's VST3 copy's class id, by CLAP id: upstream's `Vst3Plugin::VST3_CLASS_ID` (`plugins/*/src/lib.rs`), which
@@ -195,6 +217,36 @@ fn editor_size(lib: &Arc<dyn Library>, id: &str, probe: u32) -> Option<(u32, u32
     let size = plugin.open_editor(probe as usize as *mut c_void, 1.0).ok();
     plugin.close_editor();
     size.filter(|&(w, h)| w > 0 && h > 0)
+}
+
+/// KL Studio's own built-in plugins' factory presets, by the plugin's uid: each preset's name and its normalized
+/// values, in the plugin's parameter order — a module's `params`, after `Enable`. A plugin without any (the Lemon
+/// ones) gives none.
+pub fn presets(uid: &str) -> Vec<(&'static str, Vec<f32>)> {
+    match uid {
+        "clap:com.kaleed.klstudio.kl-compressor" => kl_compressor::preset_values(),
+        "clap:com.kaleed.klstudio.kl-leveler" => kl_leveler::preset_values(),
+        "clap:com.kaleed.klstudio.kl-limiter" => kl_limiter::preset_values(),
+        "clap:com.kaleed.klstudio.kl-gate" => kl_gate::preset_values(),
+        "clap:com.kaleed.klstudio.kl-reverb" => kl_reverb::preset_values(),
+        "clap:com.kaleed.klstudio.kl-tape" => kl_tape::preset_values(),
+        "clap:com.kaleed.klstudio.kl-imager" => kl_imager::preset_values(),
+        "clap:com.kaleed.klstudio.kl-deesser" => kl_deesser::preset_values(),
+        "clap:com.kaleed.klstudio.kl-drums" => kl_drums::preset_values(),
+        "clap:com.kaleed.klstudio.kl-multiband" => kl_multiband::preset_values(),
+        "clap:com.kaleed.klstudio.kl-crush" => kl_crush::preset_values(),
+        "clap:com.kaleed.klstudio.kl-tremolo" => kl_tremolo::preset_values(),
+        "clap:com.kaleed.klstudio.kl-autowah" => kl_autowah::preset_values(),
+        "clap:com.kaleed.klstudio.kl-ringmod" => kl_ringmod::preset_values(),
+        "clap:com.kaleed.klstudio.kl-vibrato" => kl_vibrato::preset_values(),
+        "clap:com.kaleed.klstudio.kl-pitch" => kl_pitch::preset_values(),
+        "clap:com.kaleed.klstudio.kl-expander" => kl_expander::preset_values(),
+        "clap:com.kaleed.klstudio.kl-pump" => kl_pump::preset_values(),
+        "clap:com.kaleed.klstudio.kl-pingpong" => kl_pingpong::preset_values(),
+        "clap:com.kaleed.klstudio.kl-duck" => kl_duck::preset_values(),
+        "clap:com.kaleed.klstudio.kl-hall" => kl_hall::preset_values(),
+        _ => Vec::new(),
+    }
 }
 
 /// The built-in plugin a plugin of `format` (lower case) with `id` is, if any.

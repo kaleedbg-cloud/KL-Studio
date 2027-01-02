@@ -209,6 +209,9 @@ enum Kind {
     /// A Honeydew change (#190): `Sound library` and `Download`, or `Remove` while it is installed ([`SettingsTab::sound_library`],
     /// [`SettingsTab::take_sound_library_tap`]).
     SoundLibrary,
+    /// KL Studio: `AAP plugins` (Android): how many AAP plugin apps are installed (the label) and `Plugins`, which
+    /// opens the list of them and of the ones to install ([`Menu::AapPlugins`]).
+    AapPlugins,
 }
 
 /// What the plugin rows asked the app for ([`SettingsTab::take_plugin_action`]).
@@ -237,6 +240,11 @@ const LIBRARY_ROWS: [Row; 3] = [
     row("Library folders", Kind::LibraryFolders),
     row("Remove a library folder", Kind::RemoveLibraryFolder),
 ];
+
+/// KL Studio: the AAP plugin row, before `Advanced:` on Android ([`SettingsTab::aap`]).
+const AAP_ROWS: [Row; 1] = [row("AAP plugins", Kind::AapPlugins)];
+/// The header over the plugins `AAP plugins` offers to install.
+const AAP_INSTALL_HEADER: &str = "Install AAP plugins";
 /// The note above the library folders' list, which `Remove a library folder` opens.
 const REMOVE_LIBRARY_FOLDER: &str = "Remove from the library";
 
@@ -394,6 +402,9 @@ enum Menu {
     ThemeConfirm,
     /// The library folders, each carrying its index: a pick removes it.
     LibraryFolders,
+    /// The AAP plugins to install, each carrying its index in [`crate::aap::PLUGINS`]: a pick downloads its APK and
+    /// hands it to the system's installer.
+    AapPlugins,
 }
 
 /// The confirm's question, and the values its `Yes` and `No` items return.
@@ -449,6 +460,8 @@ pub struct SettingsTab {
     plugin_action: Option<PluginAction>,
     /// The plugin rows show: the app hosts plugins (the desktop). The caller sets it.
     pub plugins: bool,
+    /// The AAP plugin row shows: Android, whose plugin apps are installed as apps of their own. The caller sets it.
+    pub aap: bool,
     /// `Screen orientation:` shows: the app can lock the screen's orientation (Android). The caller sets it.
     pub orientation: bool,
     /// `Scaling:`'s slider position (0 = 60 %, 1 = 200 %) while it is held: shown, applied when let go.
@@ -598,6 +611,10 @@ impl SettingsTab {
         if self.sound_library.is_some() {
             let at = rows.iter().position(|r| r.label == "Sound credits");
             rows.insert(at.map_or(rows.len(), |i| i + 1), &SOUND_LIBRARY_ROW);
+        }
+        if self.aap {
+            let at = (rows.iter().position(|r| r.label == "Advanced:")).unwrap_or(rows.len());
+            rows.splice(at..at, &AAP_ROWS);
         }
         rows
     }
@@ -1198,6 +1215,28 @@ impl SettingsTab {
                 let button = if access { "Add folder" } else { "Allow access" };
                 self.library_tap |= light_button(ui, button_rect, button, true);
             }
+            Kind::AapPlugins => {
+                let installed = crate::aap::installed_count();
+                let state = match installed {
+                    0 => "None installed".to_owned(),
+                    1 => "1 installed".to_owned(),
+                    n => format!("{n} installed"),
+                };
+                let (room, size) = (before(button_rect), FontSize::Pt10.points() as u8);
+                shrink(
+                    ui.painter(),
+                    m,
+                    room,
+                    Align2::LEFT_CENTER,
+                    &state,
+                    size,
+                    text,
+                );
+                if light_button(ui, button_rect, "Plugins", true) {
+                    crate::aap::refresh();
+                    self.menu = Some((Menu::AapPlugins, button_rect.center()));
+                }
+            }
             Kind::RemoveLibraryFolder => {
                 let rect = Rect::from_center_size(r.center(), vec2(r.width(), m.u(BUTTON_H)));
                 let some = !s.library_folders.is_empty();
@@ -1310,6 +1349,7 @@ impl SettingsTab {
             (Menu::LibraryFolders, Some(index)) if index < s.library_folders.len() => {
                 s.library_folders.remove(index);
             }
+            (Menu::AapPlugins, Some(index)) => crate::aap::install(index),
             // What the first run did stays done: the demos are not written over the user's copies at the next start,
             // and What's New does not show again.
             (Menu::Restore, Some(CONFIRM_YES)) => {
@@ -1487,6 +1527,33 @@ fn popup_items(
                 PopupItem::new(CONFIRM_YES, 0, 1, "Yes"),
                 PopupItem::new(CONFIRM_NO, 0, 2, "No"),
             ];
+        }
+        Menu::AapPlugins => {
+            // The plugins to install, then the ones already on the phone, whose taps do nothing.
+            let mut items = Vec::new();
+            let mut row = 0;
+            if let Some(error) = crate::aap::error() {
+                items.push(PopupItem::header(0, row, error));
+                row += 1;
+            }
+            items.push(PopupItem::header(0, row, AAP_INSTALL_HEADER));
+            row += 1;
+            for (i, plugin) in crate::aap::PLUGINS.iter().enumerate() {
+                let done = crate::aap::installed(i);
+                let busy = crate::aap::busy(i);
+                let label = match (busy, done) {
+                    (Some(what), _) => format!("{} — {what}", plugin.name),
+                    (None, true) => format!("{} — Installed", plugin.name),
+                    (None, false) => format!("{} ({}) — Install", plugin.name, plugin.kind.label()),
+                };
+                items.push(PopupItem {
+                    disabled: done || busy.is_some(),
+                    current: done,
+                    ..PopupItem::new(i, 0, row, label)
+                });
+                row += 1;
+            }
+            return items;
         }
         Menu::LibraryFolders => {
             let folders = s.library_folders.iter().enumerate();

@@ -303,11 +303,14 @@ pub fn show(
     settings.content = app.files.content_dir();
     settings.plugins = cfg!(plugin_host);
     settings.orientation = cfg!(target_os = "android");
+    settings.aap = cfg!(target_os = "android");
     #[cfg(target_os = "android")]
     if *tab == MenuTab::Settings {
         settings.library = Some(crate::android::all_files_access());
         let installed = crate::content::install::dir().is_some_and(|dir| dir.exists());
         settings.sound_library = Some(installed);
+        // Which AAP plugin apps are on the phone, at most every couple of seconds (`aap::refresh`).
+        crate::aap::refresh();
     }
     state.menu.set_factory(app.files.factory);
     let action = state.menu.show(

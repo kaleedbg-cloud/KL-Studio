@@ -13,6 +13,43 @@ Enhancer, Lemon Transient Processor, Lemon Chorus, Lemon Stereo Shaper, Lemon Fi
 Lemon Phaser, Lemon Delay, Lemon Vocoder, Press (multiband maximiser), Pulp Filter (tempo-synced).
 Controllers and tools: Lemon Peak Controller, Lemon Formula Controller, Tesla (audio editor/recorder).
 
+### Added in KL Studio (own Rust plugins, `crates/kl-*`)
+
+Four dynamics plugins written for KL Studio with nih-plug, linked into `libhoneydew.so` like the Lemon
+ones (`src/plugins/builtin.rs`, `lemon_plugins!`). They have no editor of their own: the rack card
+shows their parameters as sliders.
+
+| Plugin | What it is | Parameters |
+|---|---|---|
+| KL Compressor | feed-forward, stereo-linked compressor | Threshold, Ratio, Attack, Release, Knee, Makeup, Mix |
+| KL Leveler | automatic leveler, lifts only, to a target | Target, Speed, Max gain, Mix |
+| KL Limiter | look-ahead brickwall limiter | Ceiling, Release, Look-ahead |
+| KL Gate | noise gate with a hold time | Threshold, Range, Attack, Release, Hold |
+| KL Reverb | algorithmic reverb (combs and all-passes) | Room size, Damping, Width, Pre-delay, Mix |
+| KL Tape | tanh tape saturation with a tone filter | Drive, Tone, Output, Mix |
+| KL Imager | stereo width and mono bass | Width, Mono bass, Mix |
+| KL De-esser | split-band de-esser | Frequency, Threshold, Range, Mix |
+| KL Multiband | three-band compressor | Low/High split, 3 thresholds, Ratio, Attack, Release, Mix |
+| KL Crush | bitcrusher | Bits, Downsample, Mix |
+| KL Tremolo | tremolo and autopan | Rate, Depth, Stereo phase, Mix |
+| KL Autowah | envelope filter (state-variable band-pass) | Frequency, Depth, Resonance, Speed, Mix |
+| KL Ring Mod | ring modulator | Frequency, Stereo offset, Mix |
+| KL Vibrato | vibrato on a short delay line | Rate, Depth, Stereo phase, Mix |
+| KL Pitch | pitch shifter (two crossfaded voices) | Pitch, Mix |
+| KL Expander | downward expander (soft gate with a ratio) | Threshold, Ratio, Attack, Release, Range, Mix |
+| KL Pump | pumping / trance gate (LFO ducking) | Rate, Depth, Shape, Stereo phase, Mix |
+| KL Ping-Pong | ping-pong delay with a damped loop | Time, Feedback, Tone, Mix |
+| KL Duck | sidechain ducker (sidechain input, or its own level) | Threshold, Depth, Attack, Release, Mix |
+| KL Hall | feedback-delay-network reverb (4 lines, Householder) | Room size, Decay, Damping, Pre-delay, Mix |
+
+To add another: make `crates/kl-<name>` with `os_plugkit::linked_clap_entry!(Type)`, add it to the
+root `Cargo.toml`'s dependencies and to `lemon_plugins!` in `src/plugins/builtin.rs`.
+
+Each KL crate also carries its factory presets: `PRESETS` (name + the parameters' values in their own
+units, in declaration order) and `preset_values()`, the same presets as normalized 0..1 values in the
+plugin's parameter order — what a module's `params` (after `Enable`) takes. Loading one into a module
+is the card menu's picker, which is not wired yet.
+
 ### Added in KL Studio (upstream Lemon Studio, not in Honeydew 0.5.6)
 
 | Plugin | What it is | CLAP id |
@@ -79,6 +116,19 @@ Keep the catalogue in one place and never commit third-party binaries to this re
 - Desktop plugins: the folders Honeydew scans (above), or SETTINGS → Plugins → your own folders.
 - Android: only built-ins today; the VST3 bridge (if ported) reads
   `files/plugins/vst3/<Name>.vst3/Contents/aarch64-android/<Name>.so`.
+
+### AAP plugins on Android (KL Studio)
+
+SETTINGS → **AAP plugins** lists the AAP (Audio Plugins for Android) plugin apps that exist, one per
+row in its popup, and installs any of them with a tap: the APK comes from that project's GitHub
+release (`src/aap.rs`, `PLUGINS`), then the system's installer (`android::install_apk`, the same
+route in-app updates take). After installing, the row shows how many are on the phone; the list
+reads them from the services that answer `org.androidaudioplugin.AudioPluginService.V4` and older
+(`HoneydewActivity.aapPlugins`, the manifest's `<queries>`).
+
+They do **not** play yet: an AAP plugin runs in its own app and a host talks to it over Binder, so
+playing one needs the AAP host (a Kotlin/NDK bridge), which this build does not have. Until then
+they are installed and listed, and the built-in plugins are what sound.
 
 Check a plugin's licence before bundling it. GPL-3.0 plugins (Surge XT, Vital, Dexed, LSP) can be
 bundled in a GPL app only if their source is included or offered; MIT/BSD ones need only the notice.

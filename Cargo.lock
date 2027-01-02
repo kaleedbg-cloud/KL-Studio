@@ -1956,6 +1956,27 @@ dependencies = [
  "getrandom 0.3.4",
  "honeydew-audio",
  "jni 0.21.1",
+ "kl-autowah",
+ "kl-compressor",
+ "kl-crush",
+ "kl-deesser",
+ "kl-drums",
+ "kl-duck",
+ "kl-expander",
+ "kl-gate",
+ "kl-hall",
+ "kl-imager",
+ "kl-leveler",
+ "kl-limiter",
+ "kl-multiband",
+ "kl-pingpong",
+ "kl-pitch",
+ "kl-pump",
+ "kl-reverb",
+ "kl-ringmod",
+ "kl-tape",
+ "kl-tremolo",
+ "kl-vibrato",
  "lemon-3x-osc",
  "lemon-balance",
  "lemon-chorus",
@@ -1970,8 +1991,8 @@ dependencies = [
  "lemon-phaser",
  "lemon-sampler",
  "lemon-slicer",
- "lemon-soundfont",
  "lemon-soft-clipper",
+ "lemon-soundfont",
  "lemon-stereo-enhancer",
  "lemon-stereo-shaper",
  "lemon-transient-processor",
@@ -2315,6 +2336,174 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
+
+[[package]]
+name = "kl-autowah"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-compressor"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-crush"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-deesser"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-drums"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-duck"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-expander"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-gate"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-hall"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-imager"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-leveler"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-limiter"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-multiband"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-pingpong"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-pitch"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-pump"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-reverb"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-ringmod"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-tape"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-tremolo"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
+name = "kl-vibrato"
+version = "0.1.0"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+]
 
 [[package]]
 name = "lazy_static"

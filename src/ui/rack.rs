@@ -516,6 +516,8 @@ pub enum CardAction {
     ClearTarget,
     /// A DW Sampler's `New from samples…`: the instrument builder ([`builder_item`]).
     NewFromSamples,
+    /// `Presets`: KL Studio's own plugins' factory presets, which opens their list ([`RackPanel::preset_menu`]).
+    Presets,
 }
 
 /// What a preset picker loads into.
@@ -589,6 +591,7 @@ pub fn apply(rack: &mut Rack, instance_id: i32, action: CardAction) -> Outcome {
         | CardAction::Sidechain
         | CardAction::Modulate
         | CardAction::ClearTarget
+        | CardAction::Presets
         | CardAction::NewFromSamples => Outcome::Nothing,
         // The engine reads the key range at build.
         CardAction::SetFullRange => {
@@ -1357,6 +1360,8 @@ pub struct RackPanel {
     midi_menu: Option<Pos2>,
     /// The open sidechain menu: its card and its centre ([`Self::key_menu`]).
     key_menu: Option<(i32, Pos2)>,
+    /// The open factory preset menu: its card and its centre ([`Self::preset_menu`]).
+    preset_menu: Option<(i32, Pos2)>,
     /// The card held to reorder it. Meanwhile every card shows minimized, a view the song does not hold.
     drag: Option<Drag>,
     /// The swap slides by instance id: how far (U) each card is drawn from its laid-out place.
@@ -2182,6 +2187,46 @@ impl RackPanel {
         }
     }
 
+    /// The card's factory presets (KL Studio's own plugins, [`crate::plugins::builtin::presets`]): a pick writes the
+    /// preset's normalized values into the module's params, after `Enable`.
+    fn preset_menu(&mut self, ui: &Ui, cx: &UiCtx, channel: &mut Channel, actions: &mut RackActions) {
+        let Some((id, at)) = self.preset_menu else {
+            return;
+        };
+        let Some(module) = channel.rack.get_mut(id) else {
+            self.preset_menu = None;
+            return;
+        };
+        let presets = match module.file.plugin.as_deref().and_then(crate::plugins::builtin::of) {
+            Some(builtin) => crate::plugins::builtin::presets(builtin.uid),
+            None => Vec::new(),
+        };
+        if presets.is_empty() {
+            self.preset_menu = None;
+            return;
+        }
+        let items: Vec<_> = (presets.iter().enumerate())
+            .map(|(row, (name, _))| PopupItem::new(row, 0, row, *name))
+            .collect();
+        let ctx = ui.ctx();
+        let menu = ui.id().with("preset menu");
+        let r = popup::show(ctx, menu, at, ctx.content_rect(), &items, cx);
+        if r.close {
+            self.preset_menu = None;
+            ctx.request_repaint();
+        }
+        if let Some(pick) = r.selected
+            && let Some((_, values)) = presets.get(pick)
+        {
+            for (i, &value) in values.iter().enumerate() {
+                if let Some(param) = module.params.get_mut(i + 1) {
+                    *param = value;
+                }
+            }
+            actions.replace_song = true;
+        }
+    }
+
     /// Adds what one card's pass changed, `edits` on `module` of the song's channel `index`, to `actions`.
     fn absorb(
         &mut self,
@@ -2744,6 +2789,7 @@ impl RackPanel {
         self.send_menu(ui, cx, channel, actions);
         self.midi_menu(ui, cx, channel, actions);
         self.key_menu(ui, cx, channel, actions);
+        self.preset_menu(ui, cx, channel, actions);
         let ctx = ui.ctx();
         let screen = ctx.content_rect();
         if let Some((id, at)) = self.card_menu {
@@ -2762,6 +2808,11 @@ impl RackPanel {
             if instrument(module.type_id) == Some(SynthKind::DwSampler) {
                 items.extend(builder_item(full_range(module)));
             }
+            if let Some(builtin) = plugin.and_then(crate::plugins::builtin::of)
+                && !crate::plugins::builtin::presets(builtin.uid).is_empty()
+            {
+                items.push(PopupItem::new(CardAction::Presets, 1, 5, "Presets"));
+            }
             let menu_id = ui.id().with(("rack card menu", id));
             let r = popup::show(ctx, menu_id, at, screen, &items, cx);
             if r.close {
@@ -2779,6 +2830,9 @@ impl RackPanel {
             };
             if selected == Some(CardAction::Sidechain) {
                 self.key_menu = Some((id, at));
+            }
+            if selected == Some(CardAction::Presets) {
+                self.preset_menu = Some((id, at));
             }
             if selected == Some(CardAction::NewFromSamples) {
                 actions.builder = Some(id);

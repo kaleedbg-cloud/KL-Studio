@@ -119,6 +119,22 @@ pub fn inputs() -> Vec<(i32, String)> {
         .collect()
 }
 
+/// The AAP (Audio Plugins for Android) plugin apps on the phone, by package name (`HoneydewActivity.aapPlugins`):
+/// the apps whose service answers AAP's plugin actions. The manifest's `<queries>` lists those actions, so that
+/// Android's package visibility shows them.
+pub fn aap_plugins() -> Vec<String> {
+    let mut list = String::new();
+    let called = with_activity(|env, activity| {
+        let got = env.call_method(activity, "aapPlugins", "()Ljava/lang/String;", &[])?;
+        list = text(env, &got.l()?.into()).unwrap_or_default();
+        Ok(())
+    });
+    if let Err(err) = called {
+        eprintln!("AAP plugins not listed: {err}");
+    }
+    list.lines().map(str::to_owned).collect()
+}
+
 /// Opens the input labelled `label` (one of [`inputs`]) at `rate` into a new ring: stereo float, else mono, at the
 /// default input preset and in the performance mode of cpal's default input, the Sound mode's (Honeydew change, #130;
 /// `honeydew_audio::device::low_latency`, 0.5.6). Through AAudio by its device id, as cpal opens a device by its name
